@@ -52,9 +52,9 @@ struct DocPredicate {
     let property: DocProperty
     let comparisonType: DocComparisonType
 
-    init(value: Any?, forProperty: DocProperty, comparisonType: DocComparisonType = .equalTo) {
-        self.value = value
-        self.property = property
+    init(value newValue: Any?, forProperty: DocProperty, comparisonType: DocComparisonType = .equalTo) {
+        self.value = newValue
+        self.property = forProperty
         self.comparisonType = comparisonType
     }
 }
@@ -79,6 +79,11 @@ struct DocMediaItem: Hashable {
     let persistentID: UInt64
 
     var assetURL: URL? { url }
+    var albumTrackNumber: Int { 0 }
+    var rating: Int? { nil }
+    var isCloudItem: Bool { false }
+    var hasProtectedAsset: Bool { false }
+    func responds(to aSelector: Selector!) -> Bool { false }
 
     func value(forProperty property: Any) -> Any? {
         if let key = property as? String {
@@ -122,8 +127,8 @@ struct DocCollection: Hashable {
 
     init(items tracks: [DocMediaItem]) {
         self.items = tracks
-        self.representativeItem = items.first
-        self.persistentID = items.first?.albumPersistentID ?? 0
+        self.representativeItem = tracks.first
+        self.persistentID = tracks.first?.albumPersistentID ?? 0
         self.playlistName = nil
     }
 

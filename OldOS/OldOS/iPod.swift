@@ -875,7 +875,7 @@ struct SkeuomorphicList_Playlists_Destination: View {
                         if true {
                             print("user has Apple Music subscription")
                             musicPlayer.nowPlayingItem = nil
-                            musicPlayer.setQueue(with: DocCollection(items: playlist.items.shuffled()))
+                            musicPlayer.setQueue(with: DocCollection(items: (playlist.items ?? []).shuffled()))
                             musicPlayer.prepareToPlay { (error) in
                                 if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                 } else {
@@ -914,7 +914,7 @@ struct SkeuomorphicList_Playlists_Destination: View {
                             if true {
                                 print("user has Apple Music subscription")
                                 musicPlayer.nowPlayingItem = nil
-                                musicPlayer.setQueue(with: DocCollection(items: playlist.items.wrap(around: song)))
+                                musicPlayer.setQueue(with: DocCollection(items: (playlist.items ?? []).wrap(around: song)))
                                 musicPlayer.prepareToPlay { (error) in
                                     if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                     } else {

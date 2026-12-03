@@ -711,104 +711,173 @@ struct SkeuomorphicList_Playlists: View {
     @State var search = ""
     var body: some View {
         ZStack(alignment: .top) {
-            List {
-                ipod_search(search: $search, no_right_padding: true, editing_state: $editing_state).id("Search").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).frame(height:44).hideRowSeparator()
-                ForEach(MusicObserver.playists, id: \.persistentID) { playlist in
-                    Button(action:{
-                        self.playlist = playlist
-                        if   self.playlist == playlist, playlist.items.count != 0 {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                                forward_or_backward = false; withAnimation(.linear(duration: 0.28)){playlist_current_nav_view = "Playlist_Desination"}
-                            }
-                        }
-                    }) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Spacer().frame(height:4.5)
-                            HStack() {
-                                Text(playlist.value(forProperty: .playlistName) as? String ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 11).padding(.trailing, 40)
-                                Spacer()
-                                Image("UITableNext").padding(.trailing, 12)
-                            }
-                            Spacer().frame(height:9.5)
-                            Rectangle().fill(Color(red: 224/255, green: 224/255, blue: 224/255)).frame(height:0.95).edgesIgnoringSafeArea(.all)
-                            
-                        }
-                    }.padding(.top, playlist == MusicObserver.playists.first ? 2.5 : 0)
-                }.hideRowSeparator().listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).drawingGroup()
-            }.skeuomorphicStyleList()
-                .background(Color.white)
+            mainList
             if editing_state == "Active_Empty" {
                 Color.black.opacity(0.9).edgesIgnoringSafeArea(.all).offset(y: 44)
             }
             if editing_state == "Active" {
                 Color.white.edgesIgnoringSafeArea(.all).offset(y: 44)
-                List {
-                    if filterArtists(MusicObserver.artists, search).count != 0 {
-                        Section(header: generic_text_list_header(letter: "Artists (\(filterArtists(MusicObserver.artists, search).count) \(result_results_collection(filterArtists(MusicObserver.artists, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
-                            ForEach(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { artist in
-                                Button(action:{
-                                }) {
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        HStack() {
-                                            Image(uiImage: docArtworkImage(artist.representativeItem)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
-                                            Text(artist.representativeItem?.artist ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 6).padding(.trailing, 40)
-                                            Spacer()
-                                            Image("UITableNext").padding(.trailing, 12)
-                                        }
-                                        Rectangle().fill(Color(red: 224/255, green: 224/255, blue: 224/255)).frame(height:0.95).edgesIgnoringSafeArea(.all)
-                                        
-                                    }
-                                }
-                            }.hideRowSeparator_larger().listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).frame(height: 60).drawingGroup()
-                        }
+                editingList
+            }
+        }
+    }
+
+    var mainList: some View {
+        List {
+            ipod_search(search: $search, no_right_padding: true, editing_state: $editing_state)
+                .id("Search")
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                .frame(height: 44)
+                .hideRowSeparator()
+            ForEach(MusicObserver.playists, id: \.persistentID) { item in
+                playlistRow(item)
+            }
+            .hideRowSeparator()
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+            .drawingGroup()
+        }
+        .skeuomorphicStyleList()
+        .background(Color.white)
+    }
+
+    func playlistRow(_ item: DocCollection) -> some View {
+        Button(action: {
+            self.playlist = item
+            if self.playlist == item, (item.items ?? []).count != 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                    forward_or_backward = false
+                    withAnimation(.linear(duration: 0.28)) { playlist_current_nav_view = "Playlist_Desination" }
+                }
+            }
+        }) {
+            VStack(alignment: .leading, spacing: 0) {
+                Spacer().frame(height: 4.5)
+                HStack() {
+                    Text(item.value(forProperty: .playlistName) as? String ?? "---")
+                        .font(.custom("Helvetica Neue Bold", fixedSize: 18))
+                        .foregroundColor(.black)
+                        .lineLimit(1)
+                        .padding(.leading, 11)
+                        .padding(.trailing, 40)
+                    Spacer()
+                    Image("UITableNext").padding(.trailing, 12)
+                }
+                Spacer().frame(height: 9.5)
+                Rectangle()
+                    .fill(Color(red: 224/255, green: 224/255, blue: 224/255))
+                    .frame(height: 0.95)
+                    .edgesIgnoringSafeArea(.all)
+            }
+        }
+        .padding(.top, item == MusicObserver.playists.first ? 2.5 : 0)
+    }
+
+    var editingList: some View {
+        List {
+            if filterArtists(MusicObserver.artists, search).count != 0 {
+                Section(header: artistHeader, footer: EmptyView()) {
+                    ForEach(filterArtists(MusicObserver.artists, search), id: \.persistentID) { artist in
+                        artistRow(artist)
                     }
-                    if filterSongs(MusicObserver.songs, search).count != 0 {
-                        Section(header: generic_text_list_header(letter: "Songs (\(filterSongs(MusicObserver.songs, search).count) \(result_results(filterSongs(MusicObserver.songs, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
-                            ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
-                                Button(action:{
-                                    let musicPlayer = DocPlayer.shared
-                                    if true {
-                                        
-                                        if true {
-                                            print("user has Apple Music subscription")
-                                            musicPlayer.nowPlayingItem = nil
-                                            musicPlayer.setQueue(with: DocCollection(items:[song]))
-                                            musicPlayer.prepareToPlay { (error) in
-                                                if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
-                                                } else {
-                                                    musicPlayer.play()
-                                                    forward_or_backward = false; withAnimation(.linear(duration: 0.28)){current_nav_view = "Now Playing"}
-                                                }
-                                            }
-                                        }
-                                        
-                                        if false {
-                                            print("user does not have subscription")
-                                        }
-                                        
-                                    }
-                                }) {
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        HStack() {
-                                            Image(uiImage: docArtworkImage(song)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
-                                            VStack(alignment: .leading, spacing: 0) {
-                                                Text(song.title ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1)
-                                                Spacer().frame(height:1)
-                                                Text("\(song.albumTitle ?? "---") - \(song.artist ?? "---")")
-                                                    .font(.custom("Helvetica Neue Regular", fixedSize: 14)).foregroundColor(.cgLightGray).lineLimit(1)
-                                            }.padding(.leading, 6).padding(.trailing, 40)
-                                            Spacer()
-                                            Image("UITableNext").padding(.trailing, 12)
-                                        }
-                                        Rectangle().fill(Color(red: 224/255, green: 224/255, blue: 224/255)).frame(height:0.95).edgesIgnoringSafeArea(.all)
-                                        
-                                    }
-                                }
-                            }.hideRowSeparator_larger().listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).frame(height: 60).drawingGroup()
-                        }
+                    .hideRowSeparator_larger()
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    .frame(height: 60)
+                    .drawingGroup()
+                }
+            }
+            if filterSongs(MusicObserver.songs, search).count != 0 {
+                Section(header: songHeader, footer: EmptyView()) {
+                    ForEach(filterSongs(MusicObserver.songs, search), id: \.persistentID) { song in
+                        songRow(song)
                     }
-                }.skeuomorphicStyleList()
-                    .background(Color.white).offset(y: 44)
+                    .hideRowSeparator_larger()
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    .frame(height: 60)
+                    .drawingGroup()
+                }
+            }
+        }
+        .skeuomorphicStyleList()
+        .background(Color.white)
+        .offset(y: 44)
+    }
+
+    var artistHeader: some View {
+        let found = filterArtists(MusicObserver.artists, search)
+        return generic_text_list_header(letter: "Artists (\(found.count) \(result_results_collection(found)))")
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+    }
+
+    var songHeader: some View {
+        let found = filterSongs(MusicObserver.songs, search)
+        return generic_text_list_header(letter: "Songs (\(found.count) \(result_results(found)))")
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+    }
+
+    func artistRow(_ artist: DocCollection) -> some View {
+        Button(action: {}) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack() {
+                    Image(uiImage: docArtworkImage(artist.representativeItem))
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 60 - 0.95, height: 60 - 0.95)
+                    Text(artist.representativeItem?.artist ?? "---")
+                        .font(.custom("Helvetica Neue Bold", fixedSize: 18))
+                        .foregroundColor(.black)
+                        .lineLimit(1)
+                        .padding(.leading, 6)
+                        .padding(.trailing, 40)
+                    Spacer()
+                    Image("UITableNext").padding(.trailing, 12)
+                }
+                Rectangle()
+                    .fill(Color(red: 224/255, green: 224/255, blue: 224/255))
+                    .frame(height: 0.95)
+                    .edgesIgnoringSafeArea(.all)
+            }
+        }
+    }
+
+    func songRow(_ song: DocMediaItem) -> some View {
+        Button(action: {
+            let musicPlayer = DocPlayer.shared
+            musicPlayer.nowPlayingItem = nil
+            musicPlayer.setQueue(with: DocCollection(items: [song]))
+            musicPlayer.prepareToPlay { (error) in
+                if error == nil {
+                    musicPlayer.play()
+                    forward_or_backward = false
+                    withAnimation(.linear(duration: 0.28)) { current_nav_view = "Now Playing" }
+                }
+            }
+        }) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack() {
+                    Image(uiImage: docArtworkImage(song))
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 60 - 0.95, height: 60 - 0.95)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(song.title ?? "---")
+                            .font(.custom("Helvetica Neue Bold", fixedSize: 18))
+                            .foregroundColor(.black)
+                            .lineLimit(1)
+                        Spacer().frame(height: 1)
+                        Text("\(song.albumTitle ?? "---") - \(song.artist ?? "---")")
+                            .font(.custom("Helvetica Neue Regular", fixedSize: 14))
+                            .foregroundColor(.cgLightGray)
+                            .lineLimit(1)
+                    }
+                    .padding(.leading, 6)
+                    .padding(.trailing, 40)
+                    Spacer()
+                    Image("UITableNext").padding(.trailing, 12)
+                }
+                Rectangle()
+                    .fill(Color(red: 224/255, green: 224/255, blue: 224/255))
+                    .frame(height: 0.95)
+                    .edgesIgnoringSafeArea(.all)
             }
         }
     }

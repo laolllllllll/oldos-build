@@ -2058,6 +2058,20 @@
 		F5E0FC2FE9B04889A14AB8C4 /* HomeIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B41733BE8D24FC3B7C3E2D6 /* HomeIcons.swift */; };
 		F870B751D6B845FAA81B0019 /* HomeEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC40FE021DCB4309A818689E /* HomeEditing.swift */; };
 		FC36A68CD1F64FB29DAE0171 /* HomeIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B41733BE8D24FC3B7C3E2D6 /* HomeIcons.swift */; };
+		AB0000000000000000000001 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000002 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000003 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000004 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000005 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000006 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000007 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000008 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000009 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000010 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000011 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000012 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000013 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
+		AB0000000000000000000014 /* LocalMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* LocalMedia.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2137,6 +2151,7 @@
 		0D24A1C12722719000C69F8D /* OldOS10.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OldOS10.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0D24A2372722719400C69F8D /* OldOS11.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OldOS11.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0D289FB625B2030900B242EF /* Common.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Common.swift; sourceTree = "<group>"; };
+		AA0000000000000000000002 /* LocalMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMedia.swift; sourceTree = "<group>"; };
 		0D2D5CBE25C9C48500286707 /* iPod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iPod.swift; sourceTree = "<group>"; };
 		0D319A0E30275EF600BF4CD5 /* PhoneKeyCaps.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = PhoneKeyCaps.ttf; sourceTree = "<group>"; };
 		0D371FD525AB7B6D00E4D723 /* LockScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreen.swift; sourceTree = "<group>"; };
@@ -2704,6 +2719,7 @@
 				0D4BBF5225B2105000FCFB2E /* Settings.swift */,
 				0D289FB625B2030900B242EF /* Common.swift */,
 				0D2D5CBE25C9C48500286707 /* iPod.swift */,
+				AA0000000000000000000002 /* LocalMedia.swift */,
 				0D11D84D25E19F9400AB2F2B /* Safari.swift */,
 				0D11D88225EC009B00AB2F2B /* Mail.swift */,
 				0D11D88A25EC593900AB2F2B /* Phone.swift */,
@@ -4485,6 +4501,7 @@
 				0D18DF49281C408500C720F9 /* AppStore.swift in Sources */,
 				0D18DF4A281C408500C720F9 /* PhoneFormatType.swift in Sources */,
 				0D18DF4B281C408500C720F9 /* iPod.swift in Sources */,
+				AB0000000000000000000001 /* LocalMedia.swift in Sources */,
 				0D18DF4C281C408500C720F9 /* Messages.swift in Sources */,
 				0D18DF4D281C408500C720F9 /* SceneDelegate.swift in Sources */,
 				0D18DF4E281C408500C720F9 /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -4562,6 +4579,7 @@
 				0D249DC3272270C300C69F8D /* AppStore.swift in Sources */,
 				0D249DC4272270C300C69F8D /* PhoneFormatType.swift in Sources */,
 				0D249DC5272270C300C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000002 /* LocalMedia.swift in Sources */,
 				0D249DC6272270C300C69F8D /* Messages.swift in Sources */,
 				0D249DC7272270C300C69F8D /* SceneDelegate.swift in Sources */,
 				0D249DC8272270C300C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -4639,6 +4657,7 @@
 				0D249E392722715B00C69F8D /* AppStore.swift in Sources */,
 				0D249E3A2722715B00C69F8D /* PhoneFormatType.swift in Sources */,
 				0D249E3B2722715B00C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000003 /* LocalMedia.swift in Sources */,
 				0D249E3C2722715B00C69F8D /* Messages.swift in Sources */,
 				0D249E3D2722715B00C69F8D /* SceneDelegate.swift in Sources */,
 				0D249E3E2722715B00C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -4716,6 +4735,7 @@
 				0D249EAF2722715C00C69F8D /* AppStore.swift in Sources */,
 				0D249EB02722715C00C69F8D /* PhoneFormatType.swift in Sources */,
 				0D249EB12722715C00C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000004 /* LocalMedia.swift in Sources */,
 				0D249EB22722715C00C69F8D /* Messages.swift in Sources */,
 				0D249EB32722715C00C69F8D /* SceneDelegate.swift in Sources */,
 				0D249EB42722715C00C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -4793,6 +4813,7 @@
 				0D249F252722715D00C69F8D /* AppStore.swift in Sources */,
 				0D249F262722715D00C69F8D /* PhoneFormatType.swift in Sources */,
 				0D249F272722715D00C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000005 /* LocalMedia.swift in Sources */,
 				0D249F282722715D00C69F8D /* Messages.swift in Sources */,
 				0D249F292722715D00C69F8D /* SceneDelegate.swift in Sources */,
 				0D249F2A2722715D00C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -4870,6 +4891,7 @@
 				0D249F9B2722715E00C69F8D /* AppStore.swift in Sources */,
 				0D249F9C2722715E00C69F8D /* PhoneFormatType.swift in Sources */,
 				0D249F9D2722715E00C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000006 /* LocalMedia.swift in Sources */,
 				0D249F9E2722715E00C69F8D /* Messages.swift in Sources */,
 				0D249F9F2722715E00C69F8D /* SceneDelegate.swift in Sources */,
 				0D249FA02722715E00C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -4947,6 +4969,7 @@
 				0D24A0112722716000C69F8D /* AppStore.swift in Sources */,
 				0D24A0122722716000C69F8D /* PhoneFormatType.swift in Sources */,
 				0D24A0132722716000C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000007 /* LocalMedia.swift in Sources */,
 				0D24A0142722716000C69F8D /* Messages.swift in Sources */,
 				0D24A0152722716000C69F8D /* SceneDelegate.swift in Sources */,
 				0D24A0162722716000C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -5024,6 +5047,7 @@
 				0D24A0872722716500C69F8D /* AppStore.swift in Sources */,
 				0D24A0882722716500C69F8D /* PhoneFormatType.swift in Sources */,
 				0D24A0892722716500C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000008 /* LocalMedia.swift in Sources */,
 				0D24A08A2722716500C69F8D /* Messages.swift in Sources */,
 				0D24A08B2722716500C69F8D /* SceneDelegate.swift in Sources */,
 				0D24A08C2722716500C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -5101,6 +5125,7 @@
 				0D24A0FD2722716600C69F8D /* AppStore.swift in Sources */,
 				0D24A0FE2722716600C69F8D /* PhoneFormatType.swift in Sources */,
 				0D24A0FF2722716600C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000009 /* LocalMedia.swift in Sources */,
 				0D24A1002722716600C69F8D /* Messages.swift in Sources */,
 				0D24A1012722716600C69F8D /* SceneDelegate.swift in Sources */,
 				0D24A1022722716600C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -5178,6 +5203,7 @@
 				0D24A1732722719000C69F8D /* AppStore.swift in Sources */,
 				0D24A1742722719000C69F8D /* PhoneFormatType.swift in Sources */,
 				0D24A1752722719000C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000010 /* LocalMedia.swift in Sources */,
 				0D24A1762722719000C69F8D /* Messages.swift in Sources */,
 				0D24A1772722719000C69F8D /* SceneDelegate.swift in Sources */,
 				0D24A1782722719000C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -5255,6 +5281,7 @@
 				0D24A1E92722719400C69F8D /* AppStore.swift in Sources */,
 				0D24A1EA2722719400C69F8D /* PhoneFormatType.swift in Sources */,
 				0D24A1EB2722719400C69F8D /* iPod.swift in Sources */,
+				AB0000000000000000000011 /* LocalMedia.swift in Sources */,
 				0D24A1EC2722719400C69F8D /* Messages.swift in Sources */,
 				0D24A1ED2722719400C69F8D /* SceneDelegate.swift in Sources */,
 				0D24A1EE2722719400C69F8D /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -5332,6 +5359,7 @@
 				0D818C802600500B00824F8E /* AppStore.swift in Sources */,
 				0D11D89925EDD2BC00AB2F2B /* PhoneFormatType.swift in Sources */,
 				0D2D5CBF25C9C48500286707 /* iPod.swift in Sources */,
+				AB0000000000000000000012 /* LocalMedia.swift in Sources */,
 				0D804456265C78C500000171 /* Messages.swift in Sources */,
 				0D39B3F225AA9EB600B42A84 /* SceneDelegate.swift in Sources */,
 				0DB3F0AA2683D0E300FBFAD8 /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -5425,6 +5453,7 @@
 				0D6715CF2864BCD0002CCC47 /* AppStore.swift in Sources */,
 				0D6715D02864BCD0002CCC47 /* PhoneFormatType.swift in Sources */,
 				0D6715D12864BCD0002CCC47 /* iPod.swift in Sources */,
+				AB0000000000000000000013 /* LocalMedia.swift in Sources */,
 				0D6715D22864BCD0002CCC47 /* Messages.swift in Sources */,
 				0D6715D32864BCD0002CCC47 /* SceneDelegate.swift in Sources */,
 				0D6715D42864BCD0002CCC47 /* ImageMoveAndScale+Extensions.swift in Sources */,
@@ -5502,6 +5531,7 @@
 				0DBD28E6274C70F8003120D9 /* AppStore.swift in Sources */,
 				0DBD28E7274C70F8003120D9 /* PhoneFormatType.swift in Sources */,
 				0DBD28E8274C70F8003120D9 /* iPod.swift in Sources */,
+				AB0000000000000000000014 /* LocalMedia.swift in Sources */,
 				0DBD28E9274C70F8003120D9 /* Messages.swift in Sources */,
 				0DBD28EA274C70F8003120D9 /* SceneDelegate.swift in Sources */,
 				0DBD28EB274C70F8003120D9 /* ImageMoveAndScale+Extensions.swift in Sources */,

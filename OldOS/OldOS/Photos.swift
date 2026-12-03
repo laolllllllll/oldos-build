@@ -17,7 +17,7 @@ struct Photos: View {
     @State var forward_or_backward: Bool = false
     @State var selectedTab = "Albums"
     @State var last_photo: UIImage = UIImage()
-    @State var selected_photo: PHAsset = PHAsset()
+    @State var selected_photo: DocPhoto = DocPhoto.empty
     @State var hide_bars: Bool = false
     @ObservedObject var photos_obsever = PhotosObserver()
     @Binding var instant_multitasking_change: Bool
@@ -237,7 +237,7 @@ struct PlacesMapView: UIViewControllerRepresentable {
 }
 
 struct photo_video_share_view: View {
-    var media_type: PHAssetMediaType
+    var media_type: DocMediaType
     @Binding var show_share: Bool
     var body: some View {
         GeometryReader {geometry in
@@ -297,7 +297,7 @@ struct photo_destination: View {
     @State var is_playing: Bool = false
     @State var is_mid_play: Bool = false
     @State var player_backup: AVPlayer? //We create what I'm calling a backup player. This avoids traditional issues with AVPlayer where resizing the view results in a new AVPlayer instance being needed.
-    @Binding var selected_photo: PHAsset
+    @Binding var selected_photo: DocPhoto
     @Binding var current_nav_view: String
     @Binding var forward_or_backward: Bool
     @Binding var hide_bars: Bool
@@ -463,7 +463,7 @@ struct camera_roll: View {
     @Binding var current_nav_view: String
     @Binding var switcher_current_nav_view: String
     @Binding var forward_or_backward: Bool
-    @Binding var selected_photo: PHAsset
+    @Binding var selected_photo: DocPhoto
     @ObservedObject var photos_obsever: PhotosObserver
     let columns = [
         GridItem(.flexible(minimum: 60)),
@@ -520,7 +520,7 @@ struct camera_roll: View {
 }
 
 struct PhotoLibraryImageView: View {
-    var asset: PHAsset
+    var asset: DocPhoto
     var proxy: GeometryProxy
     @State var displayedImage: UIImage? = nil
     
@@ -541,7 +541,7 @@ struct PhotoLibraryImageView: View {
 }
 
 class PhotosObserver: ObservableObject {
-    @Published var assets = [PHAsset]()
+    @Published var assets = [DocPhoto]()
     @Published var photo_count: Int = 0
     @Published var video_count: Int = 0
     init() {
@@ -549,41 +549,13 @@ class PhotosObserver: ObservableObject {
     }
     func fetch_photos() {
         DispatchQueue.global(qos: .background).async() {
-        let fetchOptions = PHFetchOptions()
-        fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-        
-        fetchOptions.predicate = NSPredicate(format: "mediaType == %d || mediaType == %d",
-                                             PHAssetMediaType.image.rawValue,
-                                             PHAssetMediaType.video.rawValue)
-            fetchOptions.fetchLimit = 50000 //Let's try limiting to 50k to avoid crashing...some people have libraries over 100k and that is just somthing we can't handle.
-        let assets = PHAsset.fetchAssets(with: fetchOptions)
-        assets.enumerateObjects({ (object, count, stop) in
-             DispatchQueue.main.async() {
-            self.assets.append(object)
-            if object.mediaType == .image { self.photo_count += 1 }
-            if object.mediaType == .video { self.video_count += 1 }
-              }
-        })
-          }
-    }
-}
-
-extension PHAsset {
-    func getImageData(_ index: Int, completionHandler: @escaping((_ index: Int, _ image: UIImage?)->Void)) {
-        let options = PHImageRequestOptions()
-        options.isSynchronous = true
-        options.isNetworkAccessAllowed = true
-        PHImageManager.default().requestImage(for: self, targetSize: CGSize(170, 170), contentMode: .aspectFill, options: options, resultHandler: { (image, info) in
-            completionHandler(index, image)
-        })
-    }
-    func getMainImage(completionHandler: @escaping((_ image: UIImage?)->Void)) {
-        let options = PHImageRequestOptions()
-        options.isSynchronous = true
-        options.isNetworkAccessAllowed = true
-        PHImageManager.default().requestImage(for: self, targetSize: PHImageManagerMaximumSize, contentMode: .aspectFill, options: options, resultHandler: { (image, info) in
-            completionHandler(image)
-        })
+            let photos = DocPhotoLibrary.shared.loadPhotos()
+            DispatchQueue.main.async() {
+                self.assets = photos
+                self.photo_count = photos.count
+                self.video_count = 0
+            }
+        }
     }
 }
 
@@ -716,7 +688,7 @@ struct PhotosTabView : View {
     @Binding var switcher_current_nav_view: String
     @Binding var forward_or_backward: Bool
     @Binding var last_photo: UIImage
-    @Binding var selected_photo: PHAsset
+    @Binding var selected_photo: DocPhoto
     @ObservedObject var photos_obsever: PhotosObserver
     var body: some View{
         GeometryReader {geometry in
@@ -739,7 +711,7 @@ struct PhotosTabView : View {
                         mapView.onAppear() {
                             mapView.geometry = geometry
                             var place_assets = photos_obsever.assets
-                            for asset in place_assets.unique{($0 as PHAsset).location} {
+                            for asset in place_assets.unique{($0 as DocPhoto).location} {
                                 
                                 let annotation = MKPointAnnotation()
                                 annotation.coordinate = asset.location?.coordinate ?? CLLocationCoordinate2D()

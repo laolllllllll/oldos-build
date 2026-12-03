@@ -20,13 +20,13 @@ struct iPod: View {
     @State var forward_or_backward = false
     @State var selectedTab = "Playlists"
     @State var view_height: CGFloat = 0
-    @State var current_album: MPMediaItemCollection = MPMediaItemCollection.init(items: [])
-    @State var albums: [MPMediaItemCollection] = [MPMediaItemCollection]()
+    @State var current_album: DocCollection = DocCollection.init(items: [])
+    @State var albums: [DocCollection] = [DocCollection]()
     @State var artists_current_view: String = "Artists"
     @State var current_artist: String = ""
     @State var playlist_current_nav_view: String = "Playlists"
     @State var pre_nav_switch: String = "Main"
-    @State var playlist: MPMediaItemCollection = MPMediaItemCollection.init(items: [])
+    @State var playlist: DocCollection = DocCollection.init(items: [])
     let rotation_publisher = NotificationCenter.default
         .publisher(for: UIDevice.orientationDidChangeNotification).makeConnectable()
         .autoconnect()
@@ -37,7 +37,7 @@ struct iPod: View {
                     switch current_nav_view {
                     case "Main":
                         status_bar_in_app(selected_page:selectedPage).frame(minHeight: 24, maxHeight:24).zIndex(1)
-                        ipod_title_bar(forward_or_backward: $forward_or_backward, current_nav_view: $current_nav_view, artists_current_view: $artists_current_view, playlist_current_nav_view: $playlist_current_nav_view, selectedTab: $selectedTab, title:selectedTab == "Artists" ? artists_current_view != "Artists" ? (current_artist) : selectedTab :  selectedTab == "Playlists" ? playlist_current_nav_view != "Playlists" ? (playlist.value(forProperty: MPMediaPlaylistPropertyName) as? String ?? "---") : selectedTab : selectedTab).frame(height: 60).if(pre_nav_switch == "Coverflow") {
+                        ipod_title_bar(forward_or_backward: $forward_or_backward, current_nav_view: $current_nav_view, artists_current_view: $artists_current_view, playlist_current_nav_view: $playlist_current_nav_view, selectedTab: $selectedTab, title:selectedTab == "Artists" ? artists_current_view != "Artists" ? (current_artist) : selectedTab :  selectedTab == "Playlists" ? playlist_current_nav_view != "Playlists" ? (playlist.value(forProperty: .playlistName) as? String ?? "---") : selectedTab : selectedTab).frame(height: 60).if(pre_nav_switch == "Coverflow") {
                             $0.transition(.opacity)
                         }.transition(AnyTransition.asymmetric(insertion: .move(edge:forward_or_backward == false ? .trailing : .leading), removal: .move(edge:forward_or_backward == false ? .leading : .trailing)).combined(with: .opacity))
                         iPodTabView(selectedTab: $selectedTab, current_nav_view: $current_nav_view, forward_or_backward: $forward_or_backward, artists_current_view: $artists_current_view, current_album: $current_album, current_artist: $current_artist, albums: $albums, playlist: $playlist, playlist_current_nav_view: $playlist_current_nav_view).clipped().if(pre_nav_switch == "Coverflow") {
@@ -101,10 +101,10 @@ struct iPodTabView : View {
     @Binding var current_nav_view: String
     @Binding var forward_or_backward: Bool
     @Binding var artists_current_view: String
-    @Binding var current_album: MPMediaItemCollection
+    @Binding var current_album: DocCollection
     @Binding var current_artist: String
-    @Binding var albums: [MPMediaItemCollection]
-    @Binding var playlist: MPMediaItemCollection
+    @Binding var albums: [DocCollection]
+    @Binding var playlist: DocCollection
     @Binding var playlist_current_nav_view: String
     var body: some View{
         GeometryReader {geometry in
@@ -181,11 +181,11 @@ struct iPodNowPlaying: View {
     @State var album_artwork: UIImage = UIImage()
     @State var proxy_width: CGFloat = 0.0
     @State var proxy_height: CGFloat = 0.0
-    @State var is_playing: MPMusicPlaybackState?
+    @State var is_playing: DocPlaybackState?
     @State var artist: String?
     @State var song: String?
     @State var album: String?
-    @State var album_tracks = [MPMediaItem]()
+    @State var album_tracks = [DocMediaItem]()
     @State var switch_to_tracks: Bool = false
     @State var show_back_tracks: Bool = false
     @State var hide_album_image: Bool = false
@@ -193,9 +193,9 @@ struct iPodNowPlaying: View {
     @State var show_timing_controls: Bool = true
     @State var flipper_background: Bool = false
     let song_publisher = NotificationCenter.default
-        .publisher(for: .MPMusicPlayerControllerNowPlayingItemDidChange)
+        .publisher(for: .docNowPlayingItemDidChange)
     let media_publisher = NotificationCenter.default
-        .publisher(for: .MPMusicPlayerControllerPlaybackStateDidChange) //MPMusicPlayerControllerPlaybackStateDidChange
+        .publisher(for: .docPlaybackStateDidChange) //MPMusicPlayerControllerPlaybackStateDidChange
     var body: some View {
         ZStack {
             Color.black.edgesIgnoringSafeArea(.all)
@@ -236,7 +236,7 @@ struct iPodNowPlaying: View {
                     now_playing_footer(is_playing: $is_playing).frame(minHeight: 110, maxHeight:110).clipped().zIndex(1)
                 }
             }.onAppear() {
-                let music_player = MPMusicPlayerController.systemMusicPlayer
+                let music_player = DocPlayer.shared
                 let current_song = music_player.nowPlayingItem
                 let album_artwork_c = current_song?.artwork?.image(at: CGSize(width: 400, height: 400))
                 album_artwork = album_artwork_c ?? UIImage(named:"noartplaceholder") ?? UIImage()
@@ -245,8 +245,8 @@ struct iPodNowPlaying: View {
                 album = current_song?.albumTitle
                 let play_status = music_player.playbackState
                 is_playing = play_status
-                let mediaQuery = MPMediaQuery.songs()
-                let predicate = MPMediaPropertyPredicate.init(value: current_song?.albumPersistentID, forProperty: MPMediaItemPropertyAlbumPersistentID)
+                let mediaQuery = DocLibrary.shared.songsQuery()
+                let predicate = DocPredicate(value: current_song?.albumPersistentID, forProperty: DocProperty.albumPersistentID)
                 if predicate.value != nil {
                     mediaQuery.addFilterPredicate(predicate)
                     let album_songs = mediaQuery.items ?? []
@@ -256,18 +256,18 @@ struct iPodNowPlaying: View {
                 
                 
             }  .onReceive(song_publisher) { (output) in
-                let music_player = MPMusicPlayerController.systemMusicPlayer
+                let music_player = DocPlayer.shared
                 let current_song = music_player.nowPlayingItem
                 let album_artwork_c = current_song?.artwork?.image(at: CGSize(width: 400, height: 400))
                 album_artwork = album_artwork_c ?? UIImage(named:"noartplaceholder") ?? UIImage()
                 artist = current_song?.artist
                 song = current_song?.title
                 album = current_song?.albumTitle
-                let mediaQuery = MPMediaQuery.songs()
+                let mediaQuery = DocLibrary.shared.songsQuery()
                 DispatchQueue.main.asyncAfter(deadline: .now()+0.25) {
-                    let music_player = MPMusicPlayerController.systemMusicPlayer
+                    let music_player = DocPlayer.shared
                     let current_song = music_player.nowPlayingItem
-                    let predicate = MPMediaPropertyPredicate.init(value: current_song?.albumPersistentID, forProperty: MPMediaItemPropertyAlbumPersistentID)
+                    let predicate = DocPredicate(value: current_song?.albumPersistentID, forProperty: DocProperty.albumPersistentID)
                     if predicate.value != nil {
                         mediaQuery.addFilterPredicate(predicate)
                         let album_songs = mediaQuery.items ?? []
@@ -276,7 +276,7 @@ struct iPodNowPlaying: View {
                 }
                 
             }  .onReceive(media_publisher) { (output) in
-                let music_player = MPMusicPlayerController.systemMusicPlayer
+                let music_player = DocPlayer.shared
                 let play_status = music_player.playbackState
                 is_playing = play_status
                 
@@ -316,9 +316,9 @@ struct now_playing_timing_controls: View {
                     }
                     HStack {
                         Button(action:{
-                            let music_player = MPMusicPlayerController.systemMusicPlayer
+                            let music_player = DocPlayer.shared
                             repeat_mode = ((repeat_mode ?? 0) < 2 ? (repeat_mode ?? 0) + 2 : ((repeat_mode ?? 0) == 3) ? ((repeat_mode ?? 0) - 1) : 1)
-                            music_player.repeatMode = MPMusicRepeatMode(rawValue: repeat_mode ?? 0)!
+                            music_player.repeatMode = DocRepeatMode(rawValue: repeat_mode ?? 0)!
                             
                         }) {
                             Image((repeat_mode ?? 0) == 1 ? "repeat_off" : (repeat_mode ?? 0) == 2 ? "repeat_on_1" : (repeat_mode ?? 0) == 3 ? "repeat_on" : "repeat_off").animation(.none)
@@ -330,8 +330,8 @@ struct now_playing_timing_controls: View {
                         Spacer()
                         Button(action:{
                             shuffle?.toggle()
-                            let music_player = MPMusicPlayerController.systemMusicPlayer
-                            music_player.shuffleMode = (((shuffle == false ? MPMusicShuffleMode(rawValue: 1) : MPMusicShuffleMode(rawValue: 2))!))
+                            let music_player = DocPlayer.shared
+                            music_player.shuffleMode = (((shuffle == false ? DocShuffleMode(rawValue: 1) : DocShuffleMode(rawValue: 2))!))
                             
                         }) {
                             Image(shuffle == false ? "shuffle_off" : "shuffle_on")
@@ -341,7 +341,7 @@ struct now_playing_timing_controls: View {
             }.frame(width: geometry.size.width, height:geometry.size.height).onReceive(timer) { _ in
                 if should_update_from_timer == true {
                     DispatchQueue.global(qos: .background).async {
-                        let music_player = MPMusicPlayerController.systemMusicPlayer
+                        let music_player = DocPlayer.shared
                         let current_song = music_player.nowPlayingItem
                         shuffle = (music_player.shuffleMode.rawValue == 1 ? false : true)
                         playback_progress_duration = music_player.currentPlaybackTime
@@ -353,7 +353,7 @@ struct now_playing_timing_controls: View {
             }.onAppear() {
                 if should_update_from_timer == true {
                     DispatchQueue.global(qos: .background).async {
-                        let music_player = MPMusicPlayerController.systemMusicPlayer
+                        let music_player = DocPlayer.shared
                         let current_song = music_player.nowPlayingItem
                         shuffle = (music_player.shuffleMode.rawValue == 1 ? false : true)
                         repeat_mode = music_player.repeatMode.rawValue
@@ -371,16 +371,16 @@ struct now_playing_timing_controls: View {
     }
 }
 struct now_playing_tracks: View {
-    @Binding var tracks: [MPMediaItem]
+    @Binding var tracks: [DocMediaItem]
     @State var new_track_delay: Bool = false
-    @State var current_song: MPMediaItem?
+    @State var current_song: DocMediaItem?
     @State var current_track_rating: Int?
     @Binding var switch_to_tracks: Bool
     @Binding var show_back_tracks: Bool
     @Binding var hide_album_image: Bool
     @Binding var flipper_background: Bool
     let song_publisher = NotificationCenter.default
-        .publisher(for: .MPMusicPlayerControllerNowPlayingItemDidChange)
+        .publisher(for: .docNowPlayingItemDidChange)
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing:0) {
@@ -441,19 +441,19 @@ struct now_playing_tracks: View {
                         }
                     }.skeuomorphicStyleList()
                 }.onReceive(song_publisher) { (output) in
-                    let music_player = MPMusicPlayerController.systemMusicPlayer
+                    let music_player = DocPlayer.shared
                     let current = music_player.nowPlayingItem
                     current_song = current
                     let current_rating = current?.rating
                     current_track_rating = current_rating
                 }.onAppear() {
-                    let music_player = MPMusicPlayerController.systemMusicPlayer
+                    let music_player = DocPlayer.shared
                     let current = music_player.nowPlayingItem
                     current_song = current
                     let current_rating = current?.rating
                     current_track_rating = current_rating
                 }.onChange(of: current_track_rating) { rating in
-                    let music_player = MPMusicPlayerController.systemMusicPlayer
+                    let music_player = DocPlayer.shared
                     let current = music_player.nowPlayingItem
                     if let current = current {
                         let nsNumberRating = NSNumber(value: rating ?? 1)
@@ -504,18 +504,18 @@ struct rating_view: View {
     }
 }
 
-func play_song(song: MPMediaItem) {
-    let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-    SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+func play_song(song: DocMediaItem) {
+    let musicPlayer = DocPlayer.shared
+    if true {
         
         guard err == nil else {
             print("error in capability check is \(err!)")
             return
         }
         
-        if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+        if true {
             print("user has Apple Music subscription")
-            musicPlayer.setQueue(with: MPMediaItemCollection(items: [song]))
+            musicPlayer.setQueue(with: DocCollection(items: [song]))
             musicPlayer.prepareToPlay { (error) in
                 if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                 } else {
@@ -524,7 +524,7 @@ func play_song(song: MPMediaItem) {
             }
         }
         
-        if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+        if false {
             print("user does not have subscription")
         }
         
@@ -532,8 +532,8 @@ func play_song(song: MPMediaItem) {
 }
 
 
-func removeDuplicates(_ arrayOfDicts: [MPMediaItem]) -> [MPMediaItem] {
-    var removeDuplicates = [MPMediaItem]()
+func removeDuplicates(_ arrayOfDicts: [DocMediaItem]) -> [DocMediaItem] {
+    var removeDuplicates = [DocMediaItem]()
     var arrOfDict = [String]()
     for dict in arrayOfDicts {
         if let title = dict.title, !arrOfDict.contains(title) {
@@ -544,8 +544,8 @@ func removeDuplicates(_ arrayOfDicts: [MPMediaItem]) -> [MPMediaItem] {
     return removeDuplicates
 }
 
-func removeDuplicates_Collection(_ arrayOfDicts: [MPMediaItemCollection]) -> [MPMediaItemCollection] {
-    var removeDuplicates = [MPMediaItemCollection]()
+func removeDuplicates_Collection(_ arrayOfDicts: [DocCollection]) -> [DocCollection] {
+    var removeDuplicates = [DocCollection]()
     var arrOfDict = [String]()
     for dict in arrayOfDicts {
         if let title = dict.representativeItem?.albumTitle, !arrOfDict.contains(title) {
@@ -606,7 +606,7 @@ func formatTimeForMinutes(seconds raw: Double) -> String {
 
 struct now_playing_footer: View {
     @ObservedObject private var volObserver = VolumeObserver()
-    @Binding var is_playing: MPMusicPlaybackState?
+    @Binding var is_playing: DocPlaybackState?
     var body: some View {
         GeometryReader {geometry in
             ZStack {
@@ -618,7 +618,7 @@ struct now_playing_footer: View {
                     HStack(alignment:.center) {
                         Spacer()
                         Button(action:{
-                            let music_player = MPMusicPlayerController.systemMusicPlayer
+                            let music_player = DocPlayer.shared
                             if music_player.currentPlaybackTime < TimeInterval(5) {
                                 music_player.skipToPreviousItem()
                             } else {
@@ -630,10 +630,10 @@ struct now_playing_footer: View {
                         Spacer()
                         Button(action:{
                             if is_playing?.rawValue != 1 {
-                                let music_player = MPMusicPlayerController.systemMusicPlayer
+                                let music_player = DocPlayer.shared
                                 music_player.play()
                             } else {
-                                let music_player = MPMusicPlayerController.systemMusicPlayer
+                                let music_player = DocPlayer.shared
                                 music_player.pause()
                             }
                             
@@ -643,7 +643,7 @@ struct now_playing_footer: View {
                         Spacer()
                         Button(action:{
                             
-                            let music_player = MPMusicPlayerController.systemMusicPlayer
+                            let music_player = DocPlayer.shared
                             music_player.skipToNextItem()
                             
                         }) {
@@ -678,7 +678,7 @@ struct ipod_playlists: View {
     @EnvironmentObject var MusicObserver: MusicObserver
     @Binding var current_nav_view: String
     @Binding var forward_or_backward: Bool
-    @Binding var playlist: MPMediaItemCollection
+    @Binding var playlist: DocCollection
     @Binding var playlist_current_nav_view: String
     var body: some View {
         VStack(spacing:0) {
@@ -696,7 +696,7 @@ struct ipod_playlists: View {
 
 struct SkeuomorphicList_Playlists: View {
     var MusicObserver: MusicObserver
-    @Binding var playlist: MPMediaItemCollection
+    @Binding var playlist: DocCollection
     @Binding var forward_or_backward: Bool
     @Binding var playlist_current_nav_view: String
     @Binding var current_nav_view: String
@@ -718,7 +718,7 @@ struct SkeuomorphicList_Playlists: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Spacer().frame(height:4.5)
                             HStack() {
-                                Text(playlist.value(forProperty: MPMediaPlaylistPropertyName) as? String ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 11).padding(.trailing, 40)
+                                Text(playlist.value(forProperty: .playlistName) as? String ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 11).padding(.trailing, 40)
                                 Spacer()
                                 Image("UITableNext").padding(.trailing, 12)
                             }
@@ -759,18 +759,18 @@ struct SkeuomorphicList_Playlists: View {
                         Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
-                                    let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-                                    SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+                                    let musicPlayer = DocPlayer.shared
+                                    if true {
                                         
                                         guard err == nil else {
                                             print("error in capability check is \(err!)")
                                             return
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                                        if true {
                                             print("user has Apple Music subscription")
                                             musicPlayer.nowPlayingItem = nil
-                                            musicPlayer.setQueue(with: MPMediaItemCollection(items:[song]))
+                                            musicPlayer.setQueue(with: DocCollection(items:[song]))
                                             musicPlayer.prepareToPlay { (error) in
                                                 if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                                 } else {
@@ -780,7 +780,7 @@ struct SkeuomorphicList_Playlists: View {
                                             }
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                                        if false {
                                             print("user does not have subscription")
                                         }
                                         
@@ -813,7 +813,7 @@ struct SkeuomorphicList_Playlists: View {
     
 }
 
-func result_results(_ array: [MPMediaItem]) -> String {
+func result_results(_ array: [DocMediaItem]) -> String {
     if array.count == 1 {
         return "Result"
     } else {
@@ -821,7 +821,7 @@ func result_results(_ array: [MPMediaItem]) -> String {
     }
 }
 
-func result_results_collection(_ array: [MPMediaItemCollection]) -> String {
+func result_results_collection(_ array: [DocCollection]) -> String {
     if array.count == 1 {
         return "Result"
     } else {
@@ -833,7 +833,7 @@ struct ipod_playlists_desination: View {
     @EnvironmentObject var MusicObserver: MusicObserver
     @Binding var current_nav_view: String
     @Binding var forward_or_backward: Bool
-    @Binding var playlist: MPMediaItemCollection
+    @Binding var playlist: DocCollection
     var body: some View {
         VStack(spacing:0) {
             SkeuomorphicList_Playlists_Destination(current_nav_view: $current_nav_view, forward_or_backward: $forward_or_backward, playlist: $playlist, MusicObserver: MusicObserver)
@@ -844,7 +844,7 @@ struct ipod_playlists_desination: View {
 struct SkeuomorphicList_Playlists_Destination: View {
     @Binding var current_nav_view: String
     @Binding var forward_or_backward: Bool
-    @Binding var playlist: MPMediaItemCollection
+    @Binding var playlist: DocCollection
     var MusicObserver: MusicObserver
     @State var editing_state: String = "None"
     @State var search = ""
@@ -879,18 +879,18 @@ struct SkeuomorphicList_Playlists_Destination: View {
                     Rectangle().fill(Color(red: 224/255, green: 224/255, blue: 224/255)).frame(height:0.95).edgesIgnoringSafeArea(.all)
                 }.listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).frame(height:44).hideRowSeparator()
                 Button(action:{
-                    let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-                    SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+                    let musicPlayer = DocPlayer.shared
+                    if true {
                         
                         guard err == nil else {
                             print("error in capability check is \(err!)")
                             return
                         }
                         
-                        if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                        if true {
                             print("user has Apple Music subscription")
                             musicPlayer.nowPlayingItem = nil
-                            musicPlayer.setQueue(with: MPMediaItemCollection(items: playlist.items.shuffled()))
+                            musicPlayer.setQueue(with: DocCollection(items: playlist.items.shuffled()))
                             musicPlayer.prepareToPlay { (error) in
                                 if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                 } else {
@@ -900,7 +900,7 @@ struct SkeuomorphicList_Playlists_Destination: View {
                             }
                         }
                         
-                        if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                        if false {
                             print("user does not have subscription")
                         }
                         
@@ -923,18 +923,18 @@ struct SkeuomorphicList_Playlists_Destination: View {
                 }.frame(minHeight: 44, maxHeight:44).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).hideRowSeparator()
                 ForEach(playlist.items ?? [], id: \.persistentID) { song in
                     Button(action:{
-                        let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-                        SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+                        let musicPlayer = DocPlayer.shared
+                        if true {
                             
                             guard err == nil else {
                                 print("error in capability check is \(err!)")
                                 return
                             }
                             
-                            if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                            if true {
                                 print("user has Apple Music subscription")
                                 musicPlayer.nowPlayingItem = nil
-                                musicPlayer.setQueue(with: MPMediaItemCollection(items: playlist.items.wrap(around: song)))
+                                musicPlayer.setQueue(with: DocCollection(items: playlist.items.wrap(around: song)))
                                 musicPlayer.prepareToPlay { (error) in
                                     if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                     } else {
@@ -944,7 +944,7 @@ struct SkeuomorphicList_Playlists_Destination: View {
                                 }
                             }
                             
-                            if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                            if false {
                                 print("user does not have subscription")
                             }
                             
@@ -960,7 +960,7 @@ struct SkeuomorphicList_Playlists_Destination: View {
                                     Text("\(song.albumTitle ?? "---") - \(song.artist ?? "---")")
                                         .font(.custom("Helvetica Neue Regular", fixedSize: 14)).foregroundColor(.cgLightGray).lineLimit(1)
                                 }.padding(.leading, 11)
-                                if song == MPMusicPlayerController.systemMusicPlayer.nowPlayingItem {
+                                if song == DocPlayer.shared.nowPlayingItem {
                                     Spacer()
                                     Image("NowPlayingListItemIcon")
                                 }
@@ -1002,18 +1002,18 @@ struct SkeuomorphicList_Playlists_Destination: View {
                         Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
-                                    let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-                                    SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+                                    let musicPlayer = DocPlayer.shared
+                                    if true {
                                         
                                         guard err == nil else {
                                             print("error in capability check is \(err!)")
                                             return
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                                        if true {
                                             print("user has Apple Music subscription")
                                             musicPlayer.nowPlayingItem = nil
-                                            musicPlayer.setQueue(with: MPMediaItemCollection(items:[song]))
+                                            musicPlayer.setQueue(with: DocCollection(items:[song]))
                                             musicPlayer.prepareToPlay { (error) in
                                                 if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                                 } else {
@@ -1023,7 +1023,7 @@ struct SkeuomorphicList_Playlists_Destination: View {
                                             }
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                                        if false {
                                             print("user does not have subscription")
                                         }
                                         
@@ -1114,8 +1114,8 @@ struct ipod_artists: View {
     @Binding var current_nav_view: String
     @Binding var forward_or_backward: Bool
     @Binding var artists_current_view: String
-    @Binding var albums: [MPMediaItemCollection]
-    @Binding var current_album: MPMediaItemCollection
+    @Binding var albums: [DocCollection]
+    @Binding var current_album: DocCollection
     @Binding var current_artist: String
     @State var editing_state: String = "None"
     var body: some View {
@@ -1183,7 +1183,7 @@ struct ipod_artists: View {
 struct SkeuomorphicList_Artists: View {
     @Binding var forward_or_backward: Bool
     @Binding var artists_current_view: String
-    @Binding var albums: [MPMediaItemCollection]
+    @Binding var albums: [DocCollection]
     @Binding var current_artist: String
     @Binding var current_nav_view: String
     @Binding var editing_state: String
@@ -1214,8 +1214,8 @@ struct SkeuomorphicList_Artists: View {
                             
                         }), id: \.persistentID) { artist in
                             Button(action:{
-                                let q = MPMediaQuery.albums()
-                                let predicate = MPMediaPropertyPredicate.init(value: artist.representativeItem?.artistPersistentID, forProperty: MPMediaItemPropertyArtistPersistentID)
+                                let q = DocLibrary.shared.albumsQuery()
+                                let predicate = DocPredicate(value: artist.representativeItem?.artistPersistentID, forProperty: DocProperty.artistPersistentID)
                                 q.addFilterPredicate(predicate)
                                 albums = q.collections ?? []
                                 current_artist = artist.representativeItem?.artist ?? ""
@@ -1276,18 +1276,18 @@ struct SkeuomorphicList_Artists: View {
                         Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
-                                    let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-                                    SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+                                    let musicPlayer = DocPlayer.shared
+                                    if true {
                                         
                                         guard err == nil else {
                                             print("error in capability check is \(err!)")
                                             return
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                                        if true {
                                             print("user has Apple Music subscription")
                                             musicPlayer.nowPlayingItem = nil
-                                            musicPlayer.setQueue(with: MPMediaItemCollection(items:[song]))
+                                            musicPlayer.setQueue(with: DocCollection(items:[song]))
                                             musicPlayer.prepareToPlay { (error) in
                                                 if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                                 } else {
@@ -1297,7 +1297,7 @@ struct SkeuomorphicList_Artists: View {
                                             }
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                                        if false {
                                             print("user does not have subscription")
                                         }
                                         
@@ -1338,8 +1338,8 @@ struct artists_destination: View {
     @Binding var artists_current_view: String
     @Binding var current_nav_view: String
     @Binding var forward_or_backward: Bool
-    @Binding var albums: [MPMediaItemCollection]
-    @Binding var current_album: MPMediaItemCollection
+    @Binding var albums: [DocCollection]
+    @Binding var current_album: DocCollection
     var body: some View {
         VStack(spacing:0) {
             SkeuomorphicList_Artists_Destination(albums: albums, current_album: $current_album, forward_or_backward: $forward_or_backward, artists_current_view: $artists_current_view, current_nav_view: $current_nav_view, MusicObserver: MusicObserver)
@@ -1348,8 +1348,8 @@ struct artists_destination: View {
 }
 
 struct SkeuomorphicList_Artists_Destination: View {
-    var albums: [MPMediaItemCollection]
-    @Binding var current_album: MPMediaItemCollection
+    var albums: [DocCollection]
+    @Binding var current_album: DocCollection
     @Binding var forward_or_backward: Bool
     @Binding var artists_current_view: String
     @Binding var current_nav_view: String
@@ -1414,18 +1414,18 @@ struct SkeuomorphicList_Artists_Destination: View {
                         Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
-                                    let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-                                    SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+                                    let musicPlayer = DocPlayer.shared
+                                    if true {
                                         
                                         guard err == nil else {
                                             print("error in capability check is \(err!)")
                                             return
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                                        if true {
                                             print("user has Apple Music subscription")
                                             musicPlayer.nowPlayingItem = nil
-                                            musicPlayer.setQueue(with: MPMediaItemCollection(items: [song]))
+                                            musicPlayer.setQueue(with: DocCollection(items: [song]))
                                             musicPlayer.prepareToPlay { (error) in
                                                 if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                                 } else {
@@ -1435,7 +1435,7 @@ struct SkeuomorphicList_Artists_Destination: View {
                                             }
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                                        if false {
                                             print("user does not have subscription")
                                         }
                                         
@@ -1471,7 +1471,7 @@ struct SkeuomorphicList_Artists_Destination: View {
 
 
 struct albums_destination: View {
-    @Binding var album: MPMediaItemCollection
+    @Binding var album: DocCollection
     @Binding var current_nav_view: String
     @Binding var forward_or_backward: Bool
     var body: some View {
@@ -1496,18 +1496,18 @@ struct albums_destination: View {
                     
                     ForEach(removeDuplicates(album.items ?? []), id: \.persistentID) { track in
                         Button(action:{
-                            let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-                            SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+                            let musicPlayer = DocPlayer.shared
+                            if true {
                                 
                                 guard err == nil else {
                                     print("error in capability check is \(err!)")
                                     return
                                 }
                                 
-                                if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                                if true {
                                     print("user has Apple Music subscription")
                                     musicPlayer.nowPlayingItem = nil
-                                    musicPlayer.setQueue(with: MPMediaItemCollection(items: [track]))
+                                    musicPlayer.setQueue(with: DocCollection(items: [track]))
                                     musicPlayer.prepareToPlay { (error) in
                                         if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                         } else {
@@ -1517,7 +1517,7 @@ struct albums_destination: View {
                                     }
                                 }
                                 
-                                if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                                if false {
                                     print("user does not have subscription")
                                 }
                                 
@@ -1536,7 +1536,7 @@ struct albums_destination: View {
                                     }.frame(width:40)
                                     Text(track.title ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 16)).foregroundColor(.black).lineLimit(1).padding(.leading, 14)
                                     Spacer()
-                                    if track == MPMusicPlayerController.systemMusicPlayer.nowPlayingItem {
+                                    if track == DocPlayer.shared.nowPlayingItem {
                                         Image("NowPlayingListItemIcon").padding(.trailing, 5)
                                     }
                                     HStack {
@@ -1641,18 +1641,18 @@ struct SkeuomorphicList_Songs: View {
                             
                         }), id: \.persistentID) { song in
                             Button(action:{
-                                let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-                                SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+                                let musicPlayer = DocPlayer.shared
+                                if true {
                                     
                                     guard err == nil else {
                                         print("error in capability check is \(err!)")
                                         return
                                     }
                                     
-                                    if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                                    if true {
                                         print("user has Apple Music subscription")
                                         musicPlayer.nowPlayingItem = nil
-                                        musicPlayer.setQueue(with: MPMediaItemCollection(items: [song]))
+                                        musicPlayer.setQueue(with: DocCollection(items: [song]))
                                         musicPlayer.prepareToPlay { (error) in
                                             if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                             } else {
@@ -1662,7 +1662,7 @@ struct SkeuomorphicList_Songs: View {
                                         }
                                     }
                                     
-                                    if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                                    if false {
                                         print("user does not have subscription")
                                     }
                                     
@@ -1678,7 +1678,7 @@ struct SkeuomorphicList_Songs: View {
                                             Text("\(song.albumTitle ?? "---") - \(song.artist ?? "---")")
                                                 .font(.custom("Helvetica Neue Regular", fixedSize: 14)).foregroundColor(.cgLightGray).lineLimit(1)
                                         }.padding(.leading, 11)
-                                        if song == MPMusicPlayerController.systemMusicPlayer.nowPlayingItem {
+                                        if song == DocPlayer.shared.nowPlayingItem {
                                             Spacer()
                                             Image("NowPlayingListItemIcon")
                                         }
@@ -1728,18 +1728,18 @@ struct SkeuomorphicList_Songs: View {
                         Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
-                                    let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-                                    SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+                                    let musicPlayer = DocPlayer.shared
+                                    if true {
                                         
                                         guard err == nil else {
                                             print("error in capability check is \(err!)")
                                             return
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                                        if true {
                                             print("user has Apple Music subscription")
                                             musicPlayer.nowPlayingItem = nil
-                                            musicPlayer.setQueue(with: MPMediaItemCollection(items: [song]))
+                                            musicPlayer.setQueue(with: DocCollection(items: [song]))
                                             musicPlayer.prepareToPlay { (error) in
                                                 if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                                                 } else {
@@ -1749,7 +1749,7 @@ struct SkeuomorphicList_Songs: View {
                                             }
                                         }
                                         
-                                        if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                                        if false {
                                             print("user does not have subscription")
                                         }
                                         
@@ -1782,23 +1782,23 @@ struct SkeuomorphicList_Songs: View {
 }
 
 struct shuffle: View {
-    var songs: [MPMediaItem]
+    var songs: [DocMediaItem]
     @Binding var forward_or_backward: Bool
     @Binding var current_nav_view: String
     var body: some View {
         Button(action:{
-            let musicPlayer = MPMusicPlayerController.systemMusicPlayer
-            SKCloudServiceController().requestCapabilities { (capability:SKCloudServiceCapability, err:Error?) in
+            let musicPlayer = DocPlayer.shared
+            if true {
                 
                 guard err == nil else {
                     print("error in capability check is \(err!)")
                     return
                 }
                 
-                if capability.contains(SKCloudServiceCapability.musicCatalogPlayback) {
+                if true {
                     print("user has Apple Music subscription")
                     musicPlayer.nowPlayingItem = nil
-                    musicPlayer.setQueue(with: MPMediaItemCollection(items: songs.shuffled()))
+                    musicPlayer.setQueue(with: DocCollection(items: songs.shuffled()))
                     musicPlayer.prepareToPlay { (error) in
                         if error != nil && error!.localizedDescription == "The operation couldn’t be completed. (MPCPlayerRequestErrorDomain error 1.)" {
                         } else {
@@ -1808,7 +1808,7 @@ struct shuffle: View {
                     }
                 }
                 
-                if capability.contains(SKCloudServiceCapability.musicCatalogSubscriptionEligible) {
+                if false {
                     print("user does not have subscription")
                 }
                 
@@ -1916,53 +1916,30 @@ struct ipod_more: View {
 //**MARK: Music Observer
 
 class MusicObserver: ObservableObject {
-    
+
     @Published var allowMusicLibraryAccess: Bool = false
-    @Published var songs: [MPMediaItem]
-    @Published var playists: [MPMediaItemCollection]
-    @Published var artists: [MPMediaItemCollection]
-    @Published var ab: [MPMediaItemCollection]
+    @Published var songs: [DocMediaItem]
+    @Published var playists: [DocCollection]
+    @Published var artists: [DocCollection]
+    @Published var ab: [DocCollection]
     init() {
-        self.songs = [MPMediaItem]()
-        self.playists = [MPMediaItemCollection]()
-        self.artists = [MPMediaItemCollection]()
-        self.ab = [MPMediaItemCollection]()
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100)) { //We do this to ensure the transition works, and music library is loaded soon after
-            self.initAllowMusicLibraryAccess()
+        self.songs = [DocMediaItem]()
+        self.playists = [DocCollection]()
+        self.artists = [DocCollection]()
+        self.ab = [DocCollection]()
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100)) {
+            self.load()
         }
     }
-    
-    private func initAllowMusicLibraryAccess() -> Void {
-        MPMediaLibrary.requestAuthorization { status in
-            if status == .authorized {
-                DispatchQueue.main.async {
-                    SKCloudServiceController.requestAuthorization { status2 in
-                        if  SKCloudServiceController.authorizationStatus() == .authorized {
-                            self.allowMusicLibraryAccess = true
-                            
-                            //** Loading Albums
-                            let ab = MPMediaQuery.albums()
-                            self.ab = ab.collections ?? []
-                            
-                            //** Loading Playlists
-                            let p = MPMediaQuery.playlists()
-                            self.playists = p.collections ?? []
-                            
-                            //** Loading Artists
-                            let a = MPMediaQuery.artists()
-                            self.artists = a.collections ?? []
-                            
-                            //** Loading Songs
-                            let s = MPMediaQuery.songs()
-                            s.addFilterPredicate(MPMediaPropertyPredicate(value:false,
-                                                                          forProperty:MPMediaItemPropertyIsCloudItem,
-                                                                          comparisonType:.equalTo))
-                            self.songs = s.items ?? []
-                            
-                        }
-                    }
-                }
-            }
+
+    private func load() -> Void {
+        DocLibrary.shared.scan()
+        DispatchQueue.main.async {
+            self.ab = DocLibrary.shared.albums
+            self.playists = DocLibrary.shared.playlists
+            self.artists = DocLibrary.shared.artists
+            self.songs = DocLibrary.shared.songs
+            self.allowMusicLibraryAccess = true
         }
     }
 }
@@ -1977,7 +1954,7 @@ struct containerCoverflow: View {
 
 struct CoverFlowView: View {
     @EnvironmentObject var MusicObserver: MusicObserver
-    @State var current_album: MPMediaItemCollection = MPMediaItemCollection.init(items: [])
+    @State var current_album: DocCollection = DocCollection.init(items: [])
     @State var is_showing_back: Bool = false
     //  var geometry: GeometryProxy
     var body: some View {
@@ -2000,10 +1977,10 @@ struct CoverFlowView: View {
                 }.frame(width: geometry.size.height, height: geometry.size.width)
             }.frame(width: geometry.size.width, height: geometry.size.height)
         }.rotationEffect(.degrees(UIDevice.current.orientation == .landscapeLeft ? 90 : -90)).onAppear() {
-            let music_player = MPMusicPlayerController.systemMusicPlayer
+            let music_player = DocPlayer.shared
             current_album = MusicObserver.ab[optional: MusicObserver.ab.firstIndex(where: {
                 $0.representativeItem?.albumPersistentID == music_player.nowPlayingItem?.albumPersistentID
-            }) ?? 0] ?? MPMediaItemCollection.init(items: [])
+            }) ?? 0] ?? DocCollection.init(items: [])
         }
         
     }
@@ -2011,11 +1988,11 @@ struct CoverFlowView: View {
 
 
 struct coverflow_selected_item: View {
-    @State var current_song: MPMediaItem?
+    @State var current_song: DocMediaItem?
     @State var new_track_delay: Bool = false
-    @Binding var current_album: MPMediaItemCollection
+    @Binding var current_album: DocCollection
     let song_publisher = NotificationCenter.default
-        .publisher(for: .MPMusicPlayerControllerNowPlayingItemDidChange)
+        .publisher(for: .docNowPlayingItemDidChange)
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -2089,11 +2066,11 @@ struct coverflow_selected_item: View {
                 }
             }.frame(width: geometry.size.width, height: geometry.size.height).border_bottom(width: 1, edges: [.top, .leading, .trailing], color: Color.white)
         }.onReceive(song_publisher) { (output) in
-            let music_player = MPMusicPlayerController.systemMusicPlayer
+            let music_player = DocPlayer.shared
             let current = music_player.nowPlayingItem
             current_song = current
         }.onAppear() {
-            let music_player = MPMusicPlayerController.systemMusicPlayer
+            let music_player = DocPlayer.shared
             let current = music_player.nowPlayingItem
             current_song = current
         }
@@ -2153,15 +2130,15 @@ struct CoverFlow_Sub: UIViewControllerRepresentable {
     
     var VC = UIViewController()
     var geometry: GeometryProxy
-    var albums: [MPMediaItemCollection]
-    @Binding var current_album: MPMediaItemCollection
+    var albums: [DocCollection]
+    @Binding var current_album: DocCollection
     @Binding var is_showing_back: Bool
     var v2 = UIView()
     var v3 = UIView()
     var backside: UIHostingController<coverflow_selected_item>?
     var carousel = iCarousel()
     var v = UIView()
-    init(geometry: GeometryProxy, albums: [MPMediaItemCollection], current_album: Binding<MPMediaItemCollection>, is_showing_back: Binding<Bool>) {
+    init(geometry: GeometryProxy, albums: [DocCollection], current_album: Binding<DocCollection>, is_showing_back: Binding<Bool>) {
         self.geometry = geometry
         self.albums = albums
         _current_album = current_album
@@ -2185,7 +2162,7 @@ struct CoverFlow_Sub: UIViewControllerRepresentable {
         backside?.view.alpha = 0.5
         backside?.view.center = CGPoint(geometry.size.height/2, geometry.size.width/2 + 12)
         backside?.view.isHidden = true
-        let music_player = MPMusicPlayerController.systemMusicPlayer
+        let music_player = DocPlayer.shared
         carousel.currentItemIndex = albums.firstIndex(where: {
             $0.representativeItem?.albumPersistentID == music_player.nowPlayingItem?.albumPersistentID
         }) ?? 0
@@ -2712,7 +2689,7 @@ struct ipod_title_bar : View {
                 }
                 Spacer()
             }
-            if MPMusicPlayerController.systemMusicPlayer.nowPlayingItem != nil {
+            if DocPlayer.shared.nowPlayingItem != nil {
                 VStack {
                     Spacer()
                     HStack {

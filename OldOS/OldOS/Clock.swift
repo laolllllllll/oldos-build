@@ -580,7 +580,7 @@ final class RetroClockStore: ObservableObject {
     private func finishTimer(playSound: Bool) {
         guard !timerFinished else { return }
         timerDeadline = nil; timerRemaining = 0; timerFinished = true; timerPaused = false; saveTimer()
-        if timerSound == "Sleep iPod" { MPMusicPlayerController.systemMusicPlayer.pause() }
+        if timerSound == "Sleep iPod" { DocPlayer.shared.pause() }
         else if playSound { RetroClockAudio.ring(timerSound, key: "timer") }
     }
     func tick(_ now: Date) {

@@ -23,8 +23,8 @@ struct multitasking_music_controls: View {
     @Binding var show_multitasking: Bool
     @Binding var apps_scale: CGFloat
     @Binding var dock_offset: CGFloat
-    @State var now_playing = MPMusicPlayerController.systemMusicPlayer.nowPlayingItem?.title ?? ""
-    @State var is_playing = MPMusicPlayerController.systemMusicPlayer.playbackState
+    @State var now_playing = DocPlayer.shared.nowPlayingItem?.title ?? ""
+    @State var is_playing = DocPlayer.shared.playbackState
     var body: some View {
         HStack {
             LazyVGrid(columns: [
@@ -36,14 +36,14 @@ struct multitasking_music_controls: View {
             ], alignment: .center, spacing: UIScreen.main.bounds.height/(844/40)) {
                 Image("RotationUnlockButton").resizable().scaledToFit().frame(width: UIScreen.main.bounds.width/(390/60))
                 Button(action:{
-                    let music_player = MPMusicPlayerController.systemMusicPlayer
+                    let music_player = DocPlayer.shared
                     music_player.skipToPreviousItem()
-                    now_playing = MPMusicPlayerController.systemMusicPlayer.nowPlayingItem?.title ?? ""
+                    now_playing = DocPlayer.shared.nowPlayingItem?.title ?? ""
                 }) {
                     Image("MCPrev")
                 }
                 Button(action:{
-                    let music_player = MPMusicPlayerController.systemMusicPlayer
+                    let music_player = DocPlayer.shared
                     if  (music_player.playbackState) == .playing {
                         music_player.pause()
                         is_playing = .paused
@@ -56,9 +56,9 @@ struct multitasking_music_controls: View {
                     Image(is_playing == .playing ? "MCPause" : "MCPlay")
                 }
                 Button(action:{
-                        let music_player = MPMusicPlayerController.systemMusicPlayer
+                        let music_player = DocPlayer.shared
                         music_player.skipToNextItem()
-                    now_playing = MPMusicPlayerController.systemMusicPlayer.nowPlayingItem?.title ?? ""
+                    now_playing = DocPlayer.shared.nowPlayingItem?.title ?? ""
                     
                 }) {
                     Image("MCNext")
@@ -1561,7 +1561,7 @@ struct CustomSlider<Component: View>: View {
             let translation = drag.translation.x
 //            for n in 0...50 { //a for loop is a descent solution, maybe switch to more efficient if statements. Maybe we use this, idk yet.
 //            if Int(abs(drag.translation.x)) == Int(frame.size.width/50)*n {
-                let music_player = MPMusicPlayerController.systemMusicPlayer
+                let music_player = DocPlayer.shared
                 DispatchQueue.global(qos: .background).async { //Updadting on main thread will freeze animation
                 music_player.currentPlaybackTime = value/100*(duration ?? 0)
 //                }
@@ -1709,7 +1709,7 @@ struct CustomSliderMemo<Component: View>: View {
 
         if type == "Song" {
             should_update_from_timer = false
-            let music_player = MPMusicPlayerController.systemMusicPlayer
+            let music_player = DocPlayer.shared
             DispatchQueue.global(qos: .background).async {
                 let dur = max(self.duration ?? 0, 0)
                 let safe = dur > 0 ? (newValue / 100 * dur) : 0          // ⛑ safe seek
@@ -1875,7 +1875,7 @@ struct CustomSliderVideo<Component: View>: View {
 //            let translation = drag.translation.x
 ////            for n in 0...50 { //a for loop is a descent solution, maybe switch to more efficient if statements. Maybe we use this, idk yet.
 ////            if Int(abs(drag.translation.x)) == Int(frame.size.width/50)*n {
-//                let music_player = MPMusicPlayerController.systemMusicPlayer
+//                let music_player = DocPlayer.shared
 //                DispatchQueue.global(qos: .background).async { //Updadting on main thread will freeze animation
 //                music_player.currentPlaybackTime = value/100*(duration ?? 0)
 ////                }

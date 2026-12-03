@@ -311,7 +311,8 @@ private struct RetroCalculatorKey: Identifiable {
         let basic = [["mc","m+","m-","mr"],["c","+-","divide","multiply"],["7","8","9","subtract"],["4","5","6","add"],["1","2","3","="],["0","0","decimal","="]]
         let advanced = [["2nd","(",")","percent"],["x(-1)","x2","x3","power"],["factorial","sqrt","root","log"],["sin","cos","tan","ln"],["sinh","cosh","tanh","ex"],["rad","pi","EE","Random"]]
         var result: [Self] = []
-        for (half, rows) in (scientific ? [advanced, basic] : [basic]).enumerated() {
+        let keypads: [[[String]]] = scientific ? [advanced, basic] : [basic]
+        for (half, rows) in keypads.enumerated() {
             for row in 0..<6 { for col in 0..<4 {
                 let id = rows[row][col]
                 if (id == "0" && col == 1) || (id == "=" && row == 5) { continue }

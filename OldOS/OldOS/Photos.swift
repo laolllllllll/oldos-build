@@ -401,20 +401,7 @@ struct photo_destination: View {
                 }
             }
         }.onAppear() {
-            if selected_photo.mediaType == .video {
-                let options = PHVideoRequestOptions()
-                options.isNetworkAccessAllowed = true
-                
-                PHCachingImageManager().requestPlayerItem(forVideo: selected_photo, options: options) { (playerItem, info) in
-                    DispatchQueue.main.async {
-                        if let playerItem = playerItem {
-                            player_backup = AVPlayer(playerItem: playerItem)
-                            model.player = player_backup ?? AVPlayer()
-                            unhide_video = true
-                        }
-                    }
-                }
-            }
+            // videos are not part of the Documents photo library
         }
     }
 }

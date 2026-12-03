@@ -15,10 +15,10 @@ import CoreLocation
 
 // MARK: - Playback enums
 
-enum DocPlaybackState {
-    case playing
-    case paused
-    case stopped
+enum DocPlaybackState: Int {
+    case stopped = 0
+    case playing = 1
+    case paused = 2
 }
 
 enum DocShuffleMode: Int {
@@ -80,6 +80,22 @@ struct DocMediaItem: Hashable {
 
     var assetURL: URL? { url }
 
+    func value(forProperty property: Any) -> Any? {
+        if let key = property as? String {
+            if key == "year" { return nil }
+            return nil
+        }
+        if let property = property as? DocProperty {
+            switch property {
+            case .albumPersistentID: return albumPersistentID
+            case .artistPersistentID: return artistPersistentID
+            case .isCloudItem: return false
+            case .playlistName: return nil
+            }
+        }
+        return nil
+    }
+
     static func == (lhs: DocMediaItem, rhs: DocMediaItem) -> Bool {
         lhs.persistentID == rhs.persistentID
     }
@@ -104,8 +120,8 @@ struct DocCollection: Hashable {
         playlistName = nil
     }
 
-    init(items: [DocMediaItem]) {
-        self.items = items
+    init(items tracks: [DocMediaItem]) {
+        self.items = tracks
         self.representativeItem = items.first
         self.persistentID = items.first?.albumPersistentID ?? 0
         self.playlistName = nil
@@ -498,11 +514,11 @@ extension Notification.Name {
 
 // MARK: - Photos shim
 
-enum DocMediaType {
-    case image
-    case video
-    case audio
-    case unknown
+enum DocMediaType: Int {
+    case unknown = 0
+    case image = 1
+    case video = 2
+    case audio = 3
 }
 
 struct DocPhoto: Hashable {
@@ -574,4 +590,9 @@ final class DocPhotoLibrary {
         }
         return photos
     }
+}
+
+
+func docArtworkImage(_ item: DocMediaItem?, size: CGSize = CGSize(width: 400, height: 400)) -> UIImage {
+    item?.artwork?.image(at: size) ?? UIImage(named: "noartplaceholder") ?? UIImage()
 }

@@ -508,11 +508,6 @@ func play_song(song: DocMediaItem) {
     let musicPlayer = DocPlayer.shared
     if true {
         
-        guard err == nil else {
-            print("error in capability check is \(err!)")
-            return
-        }
-        
         if true {
             print("user has Apple Music subscription")
             musicPlayer.setQueue(with: DocCollection(items: [song]))
@@ -743,7 +738,7 @@ struct SkeuomorphicList_Playlists: View {
                                 }) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         HStack() {
-                                            Image(uiImage: artist.representativeItem?.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(artist.representativeItem)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             Text(artist.representativeItem?.artist ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 6).padding(.trailing, 40)
                                             Spacer()
                                             Image("UITableNext").padding(.trailing, 12)
@@ -761,11 +756,6 @@ struct SkeuomorphicList_Playlists: View {
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
                                     if true {
-                                        
-                                        guard err == nil else {
-                                            print("error in capability check is \(err!)")
-                                            return
-                                        }
                                         
                                         if true {
                                             print("user has Apple Music subscription")
@@ -788,7 +778,7 @@ struct SkeuomorphicList_Playlists: View {
                                 }) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         HStack() {
-                                            Image(uiImage: song.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(song)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             VStack(alignment: .leading, spacing: 0) {
                                                 Text(song.title ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1)
                                                 Spacer().frame(height:1)
@@ -882,11 +872,6 @@ struct SkeuomorphicList_Playlists_Destination: View {
                     let musicPlayer = DocPlayer.shared
                     if true {
                         
-                        guard err == nil else {
-                            print("error in capability check is \(err!)")
-                            return
-                        }
-                        
                         if true {
                             print("user has Apple Music subscription")
                             musicPlayer.nowPlayingItem = nil
@@ -925,11 +910,6 @@ struct SkeuomorphicList_Playlists_Destination: View {
                     Button(action:{
                         let musicPlayer = DocPlayer.shared
                         if true {
-                            
-                            guard err == nil else {
-                                print("error in capability check is \(err!)")
-                                return
-                            }
                             
                             if true {
                                 print("user has Apple Music subscription")
@@ -986,7 +966,7 @@ struct SkeuomorphicList_Playlists_Destination: View {
                                 }) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         HStack() {
-                                            Image(uiImage: artist.representativeItem?.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(artist.representativeItem)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             Text(artist.representativeItem?.artist ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 6).padding(.trailing, 40)
                                             Spacer()
                                             Image("UITableNext").padding(.trailing, 12)
@@ -1004,11 +984,6 @@ struct SkeuomorphicList_Playlists_Destination: View {
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
                                     if true {
-                                        
-                                        guard err == nil else {
-                                            print("error in capability check is \(err!)")
-                                            return
-                                        }
                                         
                                         if true {
                                             print("user has Apple Music subscription")
@@ -1031,7 +1006,7 @@ struct SkeuomorphicList_Playlists_Destination: View {
                                 }) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         HStack() {
-                                            Image(uiImage: song.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(song)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             VStack(alignment: .leading, spacing: 0) {
                                                 Text(song.title ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1)
                                                 Spacer().frame(height:1)
@@ -1260,7 +1235,7 @@ struct SkeuomorphicList_Artists: View {
                                 }) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         HStack() {
-                                            Image(uiImage: artist.representativeItem?.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(artist.representativeItem)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             Text(artist.representativeItem?.artist ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 6).padding(.trailing, 40)
                                             Spacer()
                                             Image("UITableNext").padding(.trailing, 12)
@@ -1278,11 +1253,6 @@ struct SkeuomorphicList_Artists: View {
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
                                     if true {
-                                        
-                                        guard err == nil else {
-                                            print("error in capability check is \(err!)")
-                                            return
-                                        }
                                         
                                         if true {
                                             print("user has Apple Music subscription")
@@ -1305,7 +1275,7 @@ struct SkeuomorphicList_Artists: View {
                                 }) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         HStack() {
-                                            Image(uiImage: song.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(song)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             VStack(alignment: .leading, spacing: 0) {
                                                 Text(song.title ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1)
                                                 Spacer().frame(height:1)
@@ -1370,7 +1340,7 @@ struct SkeuomorphicList_Artists_Destination: View {
                         VStack(alignment: .leading, spacing: 0) {
                             //Spacer().frame(height:4.5)
                             HStack() {
-                                Image(uiImage: album.representativeItem?.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                Image(uiImage: docArtworkImage(album.representativeItem)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                 Text(album.representativeItem?.albumTitle ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 6).padding(.trailing, 40)
                                 Spacer()
                                 Image("UITableNext").padding(.trailing, 12)
@@ -1397,7 +1367,7 @@ struct SkeuomorphicList_Artists_Destination: View {
                                     VStack(alignment: .leading, spacing: 0) {
                                         //Spacer().frame(height:4.5)
                                         HStack() {
-                                            Image(uiImage: artist.representativeItem?.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(artist.representativeItem)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             Text(artist.representativeItem?.artist ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 6).padding(.trailing, 40)
                                             Spacer()
                                             Image("UITableNext").padding(.trailing, 12)
@@ -1416,11 +1386,6 @@ struct SkeuomorphicList_Artists_Destination: View {
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
                                     if true {
-                                        
-                                        guard err == nil else {
-                                            print("error in capability check is \(err!)")
-                                            return
-                                        }
                                         
                                         if true {
                                             print("user has Apple Music subscription")
@@ -1444,7 +1409,7 @@ struct SkeuomorphicList_Artists_Destination: View {
                                     VStack(alignment: .leading, spacing: 0) {
                                         //Spacer().frame(height:4.5)
                                         HStack() {
-                                            Image(uiImage: song.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(song)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             VStack(alignment: .leading, spacing: 0) {
                                                 Text(song.title ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1)
                                                 Spacer().frame(height:1)
@@ -1498,11 +1463,6 @@ struct albums_destination: View {
                         Button(action:{
                             let musicPlayer = DocPlayer.shared
                             if true {
-                                
-                                guard err == nil else {
-                                    print("error in capability check is \(err!)")
-                                    return
-                                }
                                 
                                 if true {
                                     print("user has Apple Music subscription")
@@ -1644,11 +1604,6 @@ struct SkeuomorphicList_Songs: View {
                                 let musicPlayer = DocPlayer.shared
                                 if true {
                                     
-                                    guard err == nil else {
-                                        print("error in capability check is \(err!)")
-                                        return
-                                    }
-                                    
                                     if true {
                                         print("user has Apple Music subscription")
                                         musicPlayer.nowPlayingItem = nil
@@ -1712,7 +1667,7 @@ struct SkeuomorphicList_Songs: View {
                                 }) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         HStack() {
-                                            Image(uiImage: artist.representativeItem?.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(artist.representativeItem)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             Text(artist.representativeItem?.artist ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1).padding(.leading, 6).padding(.trailing, 40)
                                             Spacer()
                                             Image("UITableNext").padding(.trailing, 12)
@@ -1730,11 +1685,6 @@ struct SkeuomorphicList_Songs: View {
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
                                     if true {
-                                        
-                                        guard err == nil else {
-                                            print("error in capability check is \(err!)")
-                                            return
-                                        }
                                         
                                         if true {
                                             print("user has Apple Music subscription")
@@ -1757,7 +1707,7 @@ struct SkeuomorphicList_Songs: View {
                                 }) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         HStack() {
-                                            Image(uiImage: song.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
+                                            Image(uiImage: docArtworkImage(song)).resizable().scaledToFill().frame(width: 60-0.95, height:60-0.95)
                                             VStack(alignment: .leading, spacing: 0) {
                                                 Text(song.title ?? "---").font(.custom("Helvetica Neue Bold", fixedSize: 18)).foregroundColor(.black).lineLimit(1)
                                                 Spacer().frame(height:1)
@@ -1789,11 +1739,6 @@ struct shuffle: View {
         Button(action:{
             let musicPlayer = DocPlayer.shared
             if true {
-                
-                guard err == nil else {
-                    print("error in capability check is \(err!)")
-                    return
-                }
                 
                 if true {
                     print("user has Apple Music subscription")
@@ -2006,7 +1951,7 @@ struct coverflow_selected_item: View {
                                 Text(current_album.representativeItem?.albumTitle ?? "Unknown").font(.custom("Helvetica Neue Bold", fixedSize: 20)).foregroundColor(.white).lineLimit(0)
                             }.padding([.leading, .trailing], 5)
                             Spacer()
-                            Image(uiImage: current_album.representativeItem?.artwork?.image(at: CGSize(400, 400)) ?? UIImage(named:"noartplaceholder") ?? UIImage()).resizable().scaledToFill().frame(width: 50, height: 50)
+                            Image(uiImage: docArtworkImage(current_album.representativeItem)).resizable().scaledToFill().frame(width: 50, height: 50)
                         }.frame(width: geometry.size.width, height: 50)
                     }.frame(width: geometry.size.width, height: 50)
                     ScrollView(showsIndicators: false) {

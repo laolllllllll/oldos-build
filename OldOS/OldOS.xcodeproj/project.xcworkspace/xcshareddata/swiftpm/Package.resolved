@@ -1,0 +1,151 @@
+{
+  "object": {
+    "pins": [
+      {
+        "package": "Alamofire",
+        "repositoryURL": "https://github.com/Alamofire/Alamofire.git",
+        "state": {
+          "branch": null,
+          "revision": "78424be314842833c04bc3bef5b72e85fff99204",
+          "version": "5.6.4"
+        }
+      },
+      {
+        "package": "ctemplate",
+        "repositoryURL": "https://github.com/jsflax/ctemplate/",
+        "state": {
+          "branch": "master",
+          "revision": "0a57d6df8e4c13b4730689493d7b83556ace4925",
+          "version": null
+        }
+      },
+      {
+        "package": "FeedKit",
+        "repositoryURL": "https://github.com/nmdias/FeedKit.git",
+        "state": {
+          "branch": null,
+          "revision": "68493a33d862c33c9a9f67ec729b3b7df1b20ade",
+          "version": "9.1.2"
+        }
+      },
+      {
+        "package": "libetpan",
+        "repositoryURL": "https://github.com/jsflax/libetpan/",
+        "state": {
+          "branch": "master",
+          "revision": "62931a67c91671110def6c42827376f47b106d84",
+          "version": null
+        }
+      },
+      {
+        "package": "LocationProvider",
+        "repositoryURL": "https://github.com/himbeles/LocationProvider.git",
+        "state": {
+          "branch": null,
+          "revision": "929019fb7b9c337a79aee25bcaf297b18faf728d",
+          "version": "1.6.0"
+        }
+      },
+      {
+        "package": "OAuth2",
+        "repositoryURL": "https://github.com/p2/OAuth2.git",
+        "state": {
+          "branch": null,
+          "revision": "30f46ad74bcbe7013fb340e54f41bc9e6d2ce994",
+          "version": "5.3.2"
+        }
+      },
+      {
+        "package": "PureSwiftUI",
+        "repositoryURL": "https://github.com/CodeSlicing/pure-swift-ui.git",
+        "state": {
+          "branch": null,
+          "revision": "1a02106b0219ea22b9555ddd23c2c90ad1739653",
+          "version": "2.3.0"
+        }
+      },
+      {
+        "package": "PureSwiftUITools",
+        "repositoryURL": "https://github.com/CodeSlicing/pure-swift-ui-tools.git",
+        "state": {
+          "branch": null,
+          "revision": "343d99b85d78ab4a78f49f05e8daf988bf56c1fe",
+          "version": "2.0.2"
+        }
+      },
+      {
+        "package": "SDWebImage",
+        "repositoryURL": "https://github.com/SDWebImage/SDWebImage.git",
+        "state": {
+          "branch": null,
+          "revision": "4178d12a44691182c2eb79c70281b14cb73f4cbf",
+          "version": "5.14.3"
+        }
+      },
+      {
+        "package": "SDWebImageSwiftUI",
+        "repositoryURL": "https://github.com/SDWebImage/SDWebImageSwiftUI.git",
+        "state": {
+          "branch": null,
+          "revision": "61fefe9c284fd41ddef77d02749e88f00c305196",
+          "version": "2.2.2"
+        }
+      },
+      {
+        "package": "SwiftKeychainWrapper",
+        "repositoryURL": "https://github.com/jrendel/SwiftKeychainWrapper",
+        "state": {
+          "branch": null,
+          "revision": "185a3165346a03767101c4f62e9a545a0fe0530f",
+          "version": "4.0.1"
+        }
+      },
+      {
+        "package": "Introspect",
+        "repositoryURL": "https://github.com/siteline/SwiftUI-Introspect.git",
+        "state": {
+          "branch": null,
+          "revision": "f2616860a41f9d9932da412a8978fec79c06fe24",
+          "version": "0.1.4"
+        }
+      },
+      {
+        "package": "SwiftUIPager",
+        "repositoryURL": "https://github.com/fermoya/SwiftUIPager.git",
+        "state": {
+          "branch": null,
+          "revision": "4ddc04c801aac143090bb14cf26603a3bf9c74cb",
+          "version": "2.5.0"
+        }
+      },
+      {
+        "package": "SwiftyJSON",
+        "repositoryURL": "https://github.com/SwiftyJSON/SwiftyJSON.git",
+        "state": {
+          "branch": null,
+          "revision": "b3dcd7dbd0d488e1a7077cb33b00f2083e382f07",
+          "version": "5.0.1"
+        }
+      },
+      {
+        "package": "tidy",
+        "repositoryURL": "https://github.com/jsflax/tidy-html5/",
+        "state": {
+          "branch": "master",
+          "revision": "d7a0c39c314683be796ccd2133ed79001c0a048c",
+          "version": null
+        }
+      },
+      {
+        "package": "XCDYouTubeKit",
+        "repositoryURL": "https://github.com/0xced/XCDYouTubeKit.git",
+        "state": {
+          "branch": null,
+          "revision": "23f765941b36d6d28215ab81a37af1039d29138b",
+          "version": "2.15.2"
+        }
+      }
+    ]
+  },
+  "version": 1
+}

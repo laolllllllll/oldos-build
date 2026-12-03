@@ -1,0 +1,44 @@
+name: build-ipa
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master, main ]
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Toolchain info
+        run: |
+          xcodebuild -version
+          xcodebuild -project OldOS/OldOS.xcodeproj -list
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project OldOS/OldOS.xcodeproj -scheme OldOS -sdk iphoneos -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
+            build 2>&1 | tee build.log
+      - name: Package IPA
+        if: success()
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "APP=$APP"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qr OldOS-unsigned.ipa Payload
+          ls -lh OldOS-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: OldOS-unsigned-ipa
+          path: out/OldOS-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log

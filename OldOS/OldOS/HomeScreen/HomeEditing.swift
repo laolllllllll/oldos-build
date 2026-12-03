@@ -469,9 +469,12 @@ final class HomeEditingController: ObservableObject {
                let index=folder.apps.firstIndex(of:app), let frame {
                 let size=self.columnWidth*60/85, mini=self.columnWidth/6.5, spacing=size/(844/40)
                 scale=mini/size
-                let left=(size-(mini*3+spacing*2))/2
-                point=CGPoint(x:frame.midX-size/2+left+mini/2+CGFloat(index%3)*(mini+spacing)-icon.grabOffset.width,
-                              y:frame.minY+spacing*2.65+mini/2+CGFloat(min(index/3,2))*(mini+spacing)+(icon.cellSize.height-size)/2*scale-icon.grabOffset.height)
+                let left:CGFloat=(size-(mini*3+spacing*2))/2
+                let columnOffset:CGFloat=CGFloat(index%3)*(mini+spacing)
+                let rowOffset:CGFloat=CGFloat(min(index/3,2))*(mini+spacing)
+                let pointX:CGFloat=frame.midX-size/2+left+mini/2+columnOffset-icon.grabOffset.width
+                let pointY:CGFloat=frame.minY+spacing*2.65+mini/2+rowOffset+(icon.cellSize.height-size)/2*scale-icon.grabOffset.height
+                point=CGPoint(x:pointX,y:pointY)
                 self.droppingIntoFolder=id
             }
             withAnimation(.easeInOut(duration:duration)) { self.dropScale=scale; self.dragPosition.point = point }

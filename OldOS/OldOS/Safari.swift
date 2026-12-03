@@ -73,37 +73,51 @@ struct Safari: View {
     private func tabCard(_ index: WebViewStore, _ geometry: GeometryProxy) -> some View {
         let isCurrent: Bool = views.array.firstIndex(of: index) == safePageIndex
         let isPageIndex: Bool = views.array.firstIndex(of: index) == page.index
-                                    ZStack {
-                                        VStack {
-                                                Spacer().frame(height: isCurrent && !selecting_tab ? 70 : 76)
-                                                    .offset(y: isCurrent ? -min(offset.height, selecting_tab ? 76 : 70) : 0).drawingGroup()
-                                                Webview(dynamicHeight: $webViewHeight, offset: $offset, selecting_tab: $selecting_tab, webview: index.webView, isCurrent: isCurrent)
-                                                    .id(index.id).disabled(selecting_tab)
-                                                    .frame(height: geometry.size.height - (24+45))
-                                                    .offset(y: isCurrent ? -min(offset.height, selecting_tab ? 76 : 70) : 0)
-                                        }
-                                        .frame(height: isCurrent && !selecting_tab ? geometry.size.height - (24+45) : geometry.size.height - (24+45) + 76, alignment: .top)
-                                        .clipShape(Rectangle().inset(by: isCurrent && !selecting_tab ? 0 : -8))
-                                        .shadow(color: Color.black.opacity(0.4), radius: 3, x: 0, y: 4)
-                                        .opacity(isCurrent ? 1 : 0.2)
-                                        .contentShape(Rectangle())
-                                        .simultaneousGesture(TapGesture().onEnded {
-                                            guard selecting_tab, can_tap_view, let selected=views.array.firstIndex(of: index) else { return }
-                                            if selected == safePageIndex {
-                                                url_search=index.webView.url?.absoluteString ?? ""
-                                                setTabOverview(false)
-                                            } else { withAnimation(.linear(duration:0.25)) { page.update(.new(index:selected)) } }
-                                        })
-                                        VStack {
-                                            HStack {
-                                                Button(action: { closeTab(index) }) {
-                                                    Image("closebox").resizable().scaledToFill().frame(width:50, height:50)
-                                                }.padding([.top], 80).padding([.trailing], 60).frame(width:60, height:60)
-                                                Spacer()
-                                            }
-                                            Spacer()
-                                        }.disabled(!selecting_tab).opacity(selecting_tab == true ? isPageIndex ? views.array.count > 1 ? 1 : 0 : 0 : 0) //The magic of the turnery
-                                    }.scaleEffect(selecting_tab == true ? 0.55 : isPageIndex ? 1 : 0.55).zIndex(isPageIndex ? 1 : 0).opacity(will_remove_object == index ? 0 : 1).opacity(did_add_to_end == true ? index == views.array.last ? 0 : 1 : 1)
+        let liftY: CGFloat = isCurrent ? -min(offset.height, selecting_tab ? 76 : 70) : 0
+        let cardHeight: CGFloat = isCurrent && !selecting_tab ? geometry.size.height - CGFloat(24 + 45) : geometry.size.height - CGFloat(24 + 45) + CGFloat(76)
+        let closeOpacity: Double = selecting_tab ? (isPageIndex ? (views.array.count > 1 ? 1 : 0) : 0) : 0
+        let cardScale: CGFloat = selecting_tab ? 0.55 : (isPageIndex ? 1 : 0.55)
+        let removeOpacity: Double = will_remove_object == index ? 0 : 1
+        let addOpacity: Double = did_add_to_end == true ? (index == views.array.last ? 0 : 1) : 1
+        ZStack {
+            VStack {
+                Spacer().frame(height: isCurrent && !selecting_tab ? 70 : 76)
+                    .offset(y: liftY).drawingGroup()
+                Webview(dynamicHeight: $webViewHeight, offset: $offset, selecting_tab: $selecting_tab, webview: index.webView, isCurrent: isCurrent)
+                    .id(index.id).disabled(selecting_tab)
+                    .frame(height: geometry.size.height - CGFloat(24 + 45))
+                    .offset(y: liftY)
+            }
+            .frame(height: cardHeight, alignment: .top)
+            .clipShape(Rectangle().inset(by: isCurrent && !selecting_tab ? 0 : -8))
+            .shadow(color: Color.black.opacity(0.4), radius: 3, x: 0, y: 4)
+            .opacity(isCurrent ? 1 : 0.2)
+            .contentShape(Rectangle())
+            .simultaneousGesture(TapGesture().onEnded {
+                guard selecting_tab, can_tap_view, let selected = views.array.firstIndex(of: index) else { return }
+                if selected == safePageIndex {
+                    url_search = index.webView.url?.absoluteString ?? ""
+                    setTabOverview(false)
+                } else {
+                    withAnimation(.linear(duration: 0.25)) { page.update(.new(index: selected)) }
+                }
+            })
+            VStack {
+                HStack {
+                    Button(action: { closeTab(index) }) {
+                        Image("closebox").resizable().scaledToFill().frame(width: 50, height: 50)
+                    }.padding([.top], 80).padding([.trailing], 60).frame(width: 60, height: 60)
+                    Spacer()
+                }
+                Spacer()
+            }
+            .disabled(!selecting_tab)
+            .opacity(closeOpacity)
+        }
+        .scaleEffect(cardScale)
+        .zIndex(isPageIndex ? 1 : 0)
+        .opacity(removeOpacity)
+        .opacity(addOpacity)
     }
 
     @ViewBuilder

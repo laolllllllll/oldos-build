@@ -12,6 +12,16 @@ import SwiftUIPager
 
 //**MARK: Main Views
 let alphabet = ["Search", "A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z", "#"]
+func filterSongs(_ items: [DocMediaItem], _ q: String) -> [DocMediaItem] {
+    if q.isEmpty { return items }
+    return items.filter { ($0.title ?? "").localizedCaseInsensitiveContains(q) }
+}
+
+func filterArtists(_ items: [DocCollection], _ q: String) -> [DocCollection] {
+    if q.isEmpty { return items }
+    return items.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(q) }
+}
+
 struct iPod: View {
     @State var current_nav_view: String = "Main"
     @State var prior_nav_view_coverflow: String = "Main"
@@ -527,10 +537,11 @@ func play_song(song: DocMediaItem) {
 }
 
 
-func removeDuplicates(_ arrayOfDicts: [DocMediaItem]) -> [DocMediaItem] {
+func removeDuplicates(_ arrayOfDicts: [DocMediaItem]?) -> [DocMediaItem] {
+    let input: [DocMediaItem] = arrayOfDicts ?? []
     var removeDuplicates = [DocMediaItem]()
     var arrOfDict = [String]()
-    for dict in arrayOfDicts {
+    for dict in input {
         if let title = dict.title, !arrOfDict.contains(title) {
             removeDuplicates.append(dict)
             arrOfDict.append(title)
@@ -539,10 +550,11 @@ func removeDuplicates(_ arrayOfDicts: [DocMediaItem]) -> [DocMediaItem] {
     return removeDuplicates
 }
 
-func removeDuplicates_Collection(_ arrayOfDicts: [DocCollection]) -> [DocCollection] {
+func removeDuplicates_Collection(_ arrayOfDicts: [DocCollection]?) -> [DocCollection] {
+    let input: [DocCollection] = arrayOfDicts ?? []
     var removeDuplicates = [DocCollection]()
     var arrOfDict = [String]()
-    for dict in arrayOfDicts {
+    for dict in input {
         if let title = dict.representativeItem?.albumTitle, !arrOfDict.contains(title) {
             removeDuplicates.append(dict)
             arrOfDict.append(title)
@@ -731,8 +743,8 @@ struct SkeuomorphicList_Playlists: View {
             if editing_state == "Active" {
                 Color.white.edgesIgnoringSafeArea(.all).offset(y: 44)
                 List {
-                    if MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Artists (\(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results_collection(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterArtists(MusicObserver.artists, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Artists (\(filterArtists(MusicObserver.artists, search).count) \(result_results_collection(filterArtists(MusicObserver.artists, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { artist in
                                 Button(action:{
                                 }) {
@@ -750,8 +762,8 @@ struct SkeuomorphicList_Playlists: View {
                             }.hideRowSeparator_larger().listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).frame(height: 60).drawingGroup()
                         }
                     }
-                    if MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterSongs(MusicObserver.songs, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Songs (\(filterSongs(MusicObserver.songs, search).count) \(result_results(filterSongs(MusicObserver.songs, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
@@ -959,8 +971,8 @@ struct SkeuomorphicList_Playlists_Destination: View {
             if editing_state == "Active" {
                 Color.white.edgesIgnoringSafeArea(.all).offset(y: 44)
                 List {
-                    if MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Artists (\(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results_collection(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterArtists(MusicObserver.artists, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Artists (\(filterArtists(MusicObserver.artists, search).count) \(result_results_collection(filterArtists(MusicObserver.artists, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { artist in
                                 Button(action:{
                                 }) {
@@ -978,8 +990,8 @@ struct SkeuomorphicList_Playlists_Destination: View {
                             }.hideRowSeparator_larger().listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).frame(height: 60).drawingGroup()
                         }
                     }
-                    if MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterSongs(MusicObserver.songs, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Songs (\(filterSongs(MusicObserver.songs, search).count) \(result_results(filterSongs(MusicObserver.songs, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
@@ -1228,8 +1240,8 @@ struct SkeuomorphicList_Artists: View {
             if editing_state == "Active" {
                 Color.white.edgesIgnoringSafeArea(.all).offset(y: 44)
                 List {
-                    if MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Artists (\(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results_collection(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterArtists(MusicObserver.artists, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Artists (\(filterArtists(MusicObserver.artists, search).count) \(result_results_collection(filterArtists(MusicObserver.artists, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { artist in
                                 Button(action:{
                                 }) {
@@ -1247,8 +1259,8 @@ struct SkeuomorphicList_Artists: View {
                             }.hideRowSeparator_larger().listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).frame(height: 60).drawingGroup()
                         }
                     }
-                    if MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterSongs(MusicObserver.songs, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Songs (\(filterSongs(MusicObserver.songs, search).count) \(result_results(filterSongs(MusicObserver.songs, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
@@ -1359,8 +1371,8 @@ struct SkeuomorphicList_Artists_Destination: View {
             if editing_state == "Active" {
                 Color.white.edgesIgnoringSafeArea(.all).offset(y: 44)
                 List {
-                    if MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Artists (\(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results_collection(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterArtists(MusicObserver.artists, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Artists (\(filterArtists(MusicObserver.artists, search).count) \(result_results_collection(filterArtists(MusicObserver.artists, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { artist in
                                 Button(action:{
                                 }) {
@@ -1380,8 +1392,8 @@ struct SkeuomorphicList_Artists_Destination: View {
                             }.hideRowSeparator_larger().listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).frame(height: 60).drawingGroup()
                         }
                     }
-                    if MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterSongs(MusicObserver.songs, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Songs (\(filterSongs(MusicObserver.songs, search).count) \(result_results(filterSongs(MusicObserver.songs, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
@@ -1660,8 +1672,8 @@ struct SkeuomorphicList_Songs: View {
             if editing_state == "Active" {
                 Color.white.edgesIgnoringSafeArea(.all).offset(y: 44)
                 List {
-                    if MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Artists (\(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results_collection(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterArtists(MusicObserver.artists, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Artists (\(filterArtists(MusicObserver.artists, search).count) \(result_results_collection(filterArtists(MusicObserver.artists, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.artists.filter { ($0.representativeItem?.artist ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { artist in
                                 Button(action:{
                                 }) {
@@ -1679,8 +1691,8 @@ struct SkeuomorphicList_Songs: View {
                             }.hideRowSeparator_larger().listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)).frame(height: 60).drawingGroup()
                         }
                     }
-                    if MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count != 0 {
-                        Section(header: generic_text_list_header(letter: "Songs (\(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)}.count) \(result_results(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search)})))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
+                    if filterSongs(MusicObserver.songs, search).count != 0 {
+                        Section(header: generic_text_list_header(letter: "Songs (\(filterSongs(MusicObserver.songs, search).count) \(result_results(filterSongs(MusicObserver.songs, search))))").listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))) {
                             ForEach(MusicObserver.songs.filter { ($0.title ?? "").localizedCaseInsensitiveContains(search) }, id: \.persistentID) { song in
                                 Button(action:{
                                     let musicPlayer = DocPlayer.shared
@@ -1938,6 +1950,7 @@ struct coverflow_selected_item: View {
     @Binding var current_album: DocCollection
     let song_publisher = NotificationCenter.default
         .publisher(for: .docNowPlayingItemDidChange)
+    var albumTracks: [DocMediaItem] { albumTracks }
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -1956,7 +1969,7 @@ struct coverflow_selected_item: View {
                     }.frame(width: geometry.size.width, height: 50)
                     ScrollView(showsIndicators: false) {
                         LazyVStack {
-                            ForEach(removeDuplicates(current_album.items), id: \.persistentID) { track in
+                            ForEach(albumTracks, id: \.persistentID) { track in
                                 Button(action:{
                                     if new_track_delay == false {
                                         new_track_delay = true
@@ -1967,7 +1980,7 @@ struct coverflow_selected_item: View {
                                     }
                                 }) {
                                     VStack {
-                                        if track == removeDuplicates(current_album.items)[0] {
+                                        if track == albumTracks[0] {
                                             Rectangle().fill(Color(red: 65/255, green: 64/255, blue: 65/255)).frame(height:2)
                                         }
                                         Spacer()
@@ -2003,7 +2016,7 @@ struct coverflow_selected_item: View {
                                             }
                                         }
                                         
-                                    ).background((removeDuplicates(current_album.items).firstIndex(of: track) ?? 0) % 2  == 0 ? Color.clear : Color.black.opacity(0.2))
+                                    ).background((albumTracks.firstIndex(of: track) ?? 0) % 2  == 0 ? Color.clear : Color.black.opacity(0.2))
                                 }.frame(height: 44)
                             }
                         }

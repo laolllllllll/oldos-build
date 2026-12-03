@@ -71,19 +71,21 @@ struct Safari: View {
     }
     @ViewBuilder
     private func tabCard(_ index: WebViewStore, _ geometry: GeometryProxy) -> some View {
+        let isCurrent: Bool = views.array.firstIndex(of: index) == safePageIndex
+        let isPageIndex: Bool = views.array.firstIndex(of: index) == page.index
                                     ZStack {
                                         VStack {
-                                                Spacer().frame(height: views.array.firstIndex(of: index) == safePageIndex && !selecting_tab ? 70 : 76)
-                                                    .offset(y: views.array.firstIndex(of: index) == safePageIndex ? -min(offset.height, selecting_tab ? 76 : 70) : 0).drawingGroup()
-                                                Webview(dynamicHeight: $webViewHeight, offset: $offset, selecting_tab: $selecting_tab, webview: index.webView, isCurrent: views.array.firstIndex(of: index) == safePageIndex)
+                                                Spacer().frame(height: isCurrent && !selecting_tab ? 70 : 76)
+                                                    .offset(y: isCurrent ? -min(offset.height, selecting_tab ? 76 : 70) : 0).drawingGroup()
+                                                Webview(dynamicHeight: $webViewHeight, offset: $offset, selecting_tab: $selecting_tab, webview: index.webView, isCurrent: isCurrent)
                                                     .id(index.id).disabled(selecting_tab)
                                                     .frame(height: geometry.size.height - (24+45))
-                                                    .offset(y: views.array.firstIndex(of: index) == safePageIndex ? -min(offset.height, selecting_tab ? 76 : 70) : 0)
+                                                    .offset(y: isCurrent ? -min(offset.height, selecting_tab ? 76 : 70) : 0)
                                         }
-                                        .frame(height: views.array.firstIndex(of: index) == safePageIndex && !selecting_tab ? geometry.size.height - (24+45) : geometry.size.height - (24+45) + 76, alignment: .top)
-                                        .clipShape(Rectangle().inset(by: views.array.firstIndex(of: index) == safePageIndex && !selecting_tab ? 0 : -8))
+                                        .frame(height: isCurrent && !selecting_tab ? geometry.size.height - (24+45) : geometry.size.height - (24+45) + 76, alignment: .top)
+                                        .clipShape(Rectangle().inset(by: isCurrent && !selecting_tab ? 0 : -8))
                                         .shadow(color: Color.black.opacity(0.4), radius: 3, x: 0, y: 4)
-                                        .opacity(views.array.firstIndex(of: index) == safePageIndex ? 1 : 0.2)
+                                        .opacity(isCurrent ? 1 : 0.2)
                                         .contentShape(Rectangle())
                                         .simultaneousGesture(TapGesture().onEnded {
                                             guard selecting_tab, can_tap_view, let selected=views.array.firstIndex(of: index) else { return }
@@ -100,8 +102,8 @@ struct Safari: View {
                                                 Spacer()
                                             }
                                             Spacer()
-                                        }.disabled(!selecting_tab).opacity(selecting_tab == true ? views.array.firstIndex(of: index) == page.index ? views.array.count > 1 ? 1 : 0 : 0 : 0) //The magic of the turnery
-                                    }.scaleEffect(selecting_tab == true ? 0.55 : views.array.firstIndex(of: index) == page.index ? 1 : 0.55).zIndex(views.array.firstIndex(of: index) == page.index ? 1 : 0).opacity(will_remove_object == index ? 0 : 1).opacity(did_add_to_end == true ? index == views.array.last ? 0 : 1 : 1)
+                                        }.disabled(!selecting_tab).opacity(selecting_tab == true ? isPageIndex ? views.array.count > 1 ? 1 : 0 : 0 : 0) //The magic of the turnery
+                                    }.scaleEffect(selecting_tab == true ? 0.55 : isPageIndex ? 1 : 0.55).zIndex(isPageIndex ? 1 : 0).opacity(will_remove_object == index ? 0 : 1).opacity(did_add_to_end == true ? index == views.array.last ? 0 : 1 : 1)
     }
 
     @ViewBuilder

@@ -235,10 +235,11 @@ struct UnlockShimmerText: View {
                 GeometryReader { geometry in
                     TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
                         let phase = max(0, timeline.date.timeIntervalSince(epoch)).truncatingRemainder(dividingBy: 3.6)
-                        let progress = min(phase / 2.4, 1)
+                        let progress: CGFloat = CGFloat(min(phase / 2.4, 1))
+                        let slideX: CGFloat = CGFloat(-82) + (geometry.size.width + CGFloat(82)) * progress
                         LinearGradient(colors: [.clear, .white.opacity(0.95), .clear], startPoint: .leading, endPoint: .trailing)
                             .frame(width: 82, height: geometry.size.height)
-                            .offset(x: -82 + (geometry.size.width + 82) * progress)
+                            .offset(x: slideX)
                     }
                 }
                 .mask(label.foregroundColor(.white))

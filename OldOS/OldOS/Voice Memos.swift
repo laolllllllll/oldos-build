@@ -817,7 +817,7 @@ final class AudioRecorderWithLiveVU: ObservableObject {
         let session = AVAudioSession.sharedInstance()
         do {
             try session.setCategory(.playAndRecord, mode: .default,
-                                    options: [.defaultToSpeaker, .allowBluetoothHFP, .mixWithOthers])                                                      
+                                    options: [.defaultToSpeaker, .allowBluetooth, .mixWithOthers])                                                      
             try session.setActive(true)
             try? session.setPreferredInputNumberOfChannels(session.maximumInputNumberOfChannels)
         } catch { lastError = "Session: \(error.localizedDescription)" }

@@ -755,9 +755,9 @@ struct OldOSPasscodeSettingsSheet: View {
     private func changeStep(_ next:Step) {
         advancing = true
         withAnimation(.easeInOut(duration:0.25)) { text = ""; failure = nil; step = next; phase += 1 }
-        let phase = self.phase
+        let capturedPhase = self.phase
         DispatchQueue.main.asyncAfter(deadline:.now()+0.25) {
-            if self.phase == phase { advancing = false }
+            if self.phase == capturedPhase { advancing = false }
         }
     }
     private func cancel() {

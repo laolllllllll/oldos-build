@@ -155,8 +155,8 @@ struct HomeIconCell: View {
                 }
             }
             .modifier(HomeWiggle(enabled:home.isEditing && home.lift?.node != node && home.dropping?.node != node && (home.formation == nil || (home.formation?.target != node.application && home.formation?.id != node.folderID)),identifier:node.id))
-            .grayscale(dimsForFolder ? 0.99*folderProgress:0)
-            .opacity(dimsForFolder ? 1-0.7*folderProgress:1)
+            .grayscale(dimsForFolder ? Double(0.99)*Double(folderProgress):0)
+            .opacity(dimsForFolder ? Double(1) - Double(0.7)*Double(folderProgress):1)
             .simultaneousGesture(LongPressGesture(minimumDuration:0.6,maximumDistance:12).onEnded { _ in
                 home.enterEditing(from:HomeIconAddress(node:node,container:container))
             },including:home.isEditing ? .subviews:.all)

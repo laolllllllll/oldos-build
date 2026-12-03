@@ -317,10 +317,10 @@ private struct RetroCalculatorKey: Identifiable {
                 if (id == "0" && col == 1) || (id == "=" && row == 5) { continue }
                 let w: CGFloat = scientific ? 60 : 78, h: CGFloat = scientific ? 40 : 61
                 let columns: CGFloat = id == "0" ? 2 : 1
-                let rows: CGFloat = id == "=" ? 2 : 1
+                let rowSpan: CGFloat = id == "=" ? 2 : 1
                 let source = CGRect(x: (scientific ? 1 : 4) + CGFloat(col) * w,
                                     y: (scientific ? 3 : 2) + CGFloat(row) * h,
-                                    width: w * columns, height: h * rows)
+                                    width: w * columns, height: h * rowSpan)
                 let pitch = scientific ? (width - 60) / 7 : w
                 let centerX = scientific ? 31 + (CGFloat(half * 4 + col) + (columns - 1) / 2) * pitch : source.midX
                 let target = CGRect(x: centerX - pitch * columns / 2, y: source.minY,

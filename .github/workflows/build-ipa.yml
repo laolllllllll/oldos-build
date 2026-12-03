@@ -18,7 +18,7 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild -project OldOS/OldOS.xcodeproj -scheme OldOS -sdk iphoneos -configuration Release \
+          xcodebuild -project OldOS/OldOS.xcodeproj -scheme OldOS -sdk iphoneos -configuration Debug \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
@@ -26,7 +26,7 @@ jobs:
       - name: Package IPA
         if: success()
         run: |
-          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          APP=$(find build/Build/Products/Debug-iphoneos -maxdepth 1 -name "*.app" | head -1)
           echo "APP=$APP"
           mkdir -p out/Payload
           cp -R "$APP" out/Payload/
